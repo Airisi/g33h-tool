@@ -89,7 +89,7 @@ pip install -r requirements.txt
 修改 `.ui` 文件后，需要重新生成 Python 文件：
 
 ```bash
-pyuic5 ui/designer/main_window.ui -o ui/generated/ui_main_window.py
+pyside6-uic ui/designer/main_window.ui -o ui/generated/ui_main_window.py
 ```
 
 > ⚠️ 注意：
