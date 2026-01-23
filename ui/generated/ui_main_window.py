@@ -15,16 +15,17 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QDoubleSpinBox, QGridLayout, QHBoxLayout,
-    QLabel, QLayout, QLineEdit, QMainWindow,
-    QPushButton, QRadioButton, QSizePolicy, QStatusBar,
-    QTabWidget, QTextBrowser, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QComboBox, QDoubleSpinBox, QGridLayout,
+    QHBoxLayout, QLabel, QLayout, QLineEdit,
+    QMainWindow, QPushButton, QRadioButton, QSizePolicy,
+    QStatusBar, QTabWidget, QTextBrowser, QVBoxLayout,
+    QWidget)
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
-        MainWindow.resize(1075, 629)
+        MainWindow.resize(1075, 674)
         self.centralwidget = QWidget(MainWindow)
         self.centralwidget.setObjectName(u"centralwidget")
         self.vboxLayout = QVBoxLayout(self.centralwidget)
@@ -80,6 +81,7 @@ class Ui_MainWindow(object):
 
         self.btn_disconnect = QPushButton(self.centralwidget)
         self.btn_disconnect.setObjectName(u"btn_disconnect")
+        self.btn_disconnect.setEnabled(False)
         self.btn_disconnect.setFont(font)
 
         self.hl_ssh.addWidget(self.btn_disconnect)
@@ -94,15 +96,103 @@ class Ui_MainWindow(object):
         sizePolicy1.setVerticalStretch(0)
         sizePolicy1.setHeightForWidth(self.widget_info.sizePolicy().hasHeightForWidth())
         self.widget_info.setSizePolicy(sizePolicy1)
-        self.widget_info.setMinimumSize(QSize(0, 80))
+        self.widget_info.setMinimumSize(QSize(0, 50))
+        self.horizontalLayout_2 = QHBoxLayout(self.widget_info)
+        self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
+        self.lbl_lib_version = QLabel(self.widget_info)
+        self.lbl_lib_version.setObjectName(u"lbl_lib_version")
+        sizePolicy2 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
+        sizePolicy2.setHorizontalStretch(0)
+        sizePolicy2.setVerticalStretch(0)
+        sizePolicy2.setHeightForWidth(self.lbl_lib_version.sizePolicy().hasHeightForWidth())
+        self.lbl_lib_version.setSizePolicy(sizePolicy2)
+        font1 = QFont()
+        font1.setFamilies([u"\u5fae\u8f6f\u96c5\u9ed1"])
+        font1.setPointSize(11)
+        self.lbl_lib_version.setFont(font1)
+        self.lbl_lib_version.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter)
+
+        self.horizontalLayout_2.addWidget(self.lbl_lib_version)
+
+        self.le_lib_version = QLineEdit(self.widget_info)
+        self.le_lib_version.setObjectName(u"le_lib_version")
+        sizePolicy.setHeightForWidth(self.le_lib_version.sizePolicy().hasHeightForWidth())
+        self.le_lib_version.setSizePolicy(sizePolicy)
+        self.le_lib_version.setMinimumSize(QSize(70, 30))
+        self.le_lib_version.setMaximumSize(QSize(70, 25))
+        self.le_lib_version.setFont(font)
+        self.le_lib_version.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.le_lib_version.setReadOnly(True)
+
+        self.horizontalLayout_2.addWidget(self.le_lib_version)
+
+        self.lbl_board_num = QLabel(self.widget_info)
+        self.lbl_board_num.setObjectName(u"lbl_board_num")
+        sizePolicy2.setHeightForWidth(self.lbl_board_num.sizePolicy().hasHeightForWidth())
+        self.lbl_board_num.setSizePolicy(sizePolicy2)
+        self.lbl_board_num.setFont(font1)
+        self.lbl_board_num.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter)
+
+        self.horizontalLayout_2.addWidget(self.lbl_board_num)
+
+        self.le_board_num = QLineEdit(self.widget_info)
+        self.le_board_num.setObjectName(u"le_board_num")
+        sizePolicy2.setHeightForWidth(self.le_board_num.sizePolicy().hasHeightForWidth())
+        self.le_board_num.setSizePolicy(sizePolicy2)
+        self.le_board_num.setMinimumSize(QSize(70, 30))
+        self.le_board_num.setMaximumSize(QSize(70, 25))
+        self.le_board_num.setFont(font)
+        self.le_board_num.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.le_board_num.setReadOnly(True)
+
+        self.horizontalLayout_2.addWidget(self.le_board_num)
+
+        self.lbl_board_slot_2 = QLabel(self.widget_info)
+        self.lbl_board_slot_2.setObjectName(u"lbl_board_slot_2")
+        sizePolicy2.setHeightForWidth(self.lbl_board_slot_2.sizePolicy().hasHeightForWidth())
+        self.lbl_board_slot_2.setSizePolicy(sizePolicy2)
+        self.lbl_board_slot_2.setFont(font1)
+        self.lbl_board_slot_2.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter)
+
+        self.horizontalLayout_2.addWidget(self.lbl_board_slot_2)
+
+        self.cmb_board_type = QComboBox(self.widget_info)
+        self.cmb_board_type.setObjectName(u"cmb_board_type")
+        sizePolicy.setHeightForWidth(self.cmb_board_type.sizePolicy().hasHeightForWidth())
+        self.cmb_board_type.setSizePolicy(sizePolicy)
+        self.cmb_board_type.setMinimumSize(QSize(120, 30))
+        self.cmb_board_type.setMaximumSize(QSize(120, 30))
+        self.cmb_board_type.setFont(font1)
+
+        self.horizontalLayout_2.addWidget(self.cmb_board_type)
+
+        self.lbl_board_resource = QLabel(self.widget_info)
+        self.lbl_board_resource.setObjectName(u"lbl_board_resource")
+        sizePolicy2.setHeightForWidth(self.lbl_board_resource.sizePolicy().hasHeightForWidth())
+        self.lbl_board_resource.setSizePolicy(sizePolicy2)
+        self.lbl_board_resource.setFont(font1)
+        self.lbl_board_resource.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter)
+
+        self.horizontalLayout_2.addWidget(self.lbl_board_resource)
+
+        self.le_board_resource = QLineEdit(self.widget_info)
+        self.le_board_resource.setObjectName(u"le_board_resource")
+        sizePolicy3 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Maximum)
+        sizePolicy3.setHorizontalStretch(0)
+        sizePolicy3.setVerticalStretch(0)
+        sizePolicy3.setHeightForWidth(self.le_board_resource.sizePolicy().hasHeightForWidth())
+        self.le_board_resource.setSizePolicy(sizePolicy3)
+        self.le_board_resource.setMinimumSize(QSize(0, 30))
+        self.le_board_resource.setFont(font)
+        self.le_board_resource.setReadOnly(True)
+
+        self.horizontalLayout_2.addWidget(self.le_board_resource)
+
 
         self.vboxLayout.addWidget(self.widget_info)
 
         self.tabWidget = QTabWidget(self.centralwidget)
         self.tabWidget.setObjectName(u"tabWidget")
-        sizePolicy2 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
-        sizePolicy2.setHorizontalStretch(0)
-        sizePolicy2.setVerticalStretch(0)
         sizePolicy2.setHeightForWidth(self.tabWidget.sizePolicy().hasHeightForWidth())
         self.tabWidget.setSizePolicy(sizePolicy2)
         self.tabWidget.setFont(font)
@@ -1713,15 +1803,16 @@ class Ui_MainWindow(object):
 
         self.widget_log = QWidget(self.centralwidget)
         self.widget_log.setObjectName(u"widget_log")
-        sizePolicy3 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        sizePolicy3.setHorizontalStretch(0)
-        sizePolicy3.setVerticalStretch(0)
-        sizePolicy3.setHeightForWidth(self.widget_log.sizePolicy().hasHeightForWidth())
-        self.widget_log.setSizePolicy(sizePolicy3)
+        sizePolicy4 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        sizePolicy4.setHorizontalStretch(0)
+        sizePolicy4.setVerticalStretch(0)
+        sizePolicy4.setHeightForWidth(self.widget_log.sizePolicy().hasHeightForWidth())
+        self.widget_log.setSizePolicy(sizePolicy4)
         self.horizontalLayout = QHBoxLayout(self.widget_log)
         self.horizontalLayout.setObjectName(u"horizontalLayout")
         self.tb_log = QTextBrowser(self.widget_log)
         self.tb_log.setObjectName(u"tb_log")
+        self.tb_log.setMinimumSize(QSize(0, 0))
 
         self.horizontalLayout.addWidget(self.tb_log)
 
@@ -1752,6 +1843,12 @@ class Ui_MainWindow(object):
         self.lbl_ssh_status.setText(QCoreApplication.translate("MainWindow", u"\u672a\u8fde\u63a5", None))
         self.btn_connect.setText(QCoreApplication.translate("MainWindow", u"\u8fde\u63a5", None))
         self.btn_disconnect.setText(QCoreApplication.translate("MainWindow", u"\u65ad\u5f00", None))
+        self.lbl_lib_version.setText(QCoreApplication.translate("MainWindow", u"Libcmx \u5e93\u7248\u672c:", None))
+        self.le_lib_version.setText("")
+        self.lbl_board_num.setText(QCoreApplication.translate("MainWindow", u"\u677f\u5361\u6570\u91cf:", None))
+        self.le_board_num.setText("")
+        self.lbl_board_slot_2.setText(QCoreApplication.translate("MainWindow", u"\u677f\u5361\u9009\u62e9:", None))
+        self.lbl_board_resource.setText(QCoreApplication.translate("MainWindow", u"\u677f\u5361\u8d44\u6e90:", None))
         self.lbl_hdr_ia_auto.setText(QCoreApplication.translate("MainWindow", u"Ia", None))
         self.lbl_ref_ph_ub_auto.setText(QCoreApplication.translate("MainWindow", u"-120.0000 \u00b0", None))
         self.lbl_ref_val_uc_auto.setText(QCoreApplication.translate("MainWindow", u"57.7350 V", None))

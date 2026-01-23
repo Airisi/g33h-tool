@@ -13,9 +13,9 @@ class SSHService:
     def __init__(
             self,
             host = None,
-            port = None,
             username = None,
             password = None,
+            port = 22,
             timeout=10,
             heartbeat_interval=1,  # 应用层心跳
             reconnect_interval=3,
@@ -43,9 +43,8 @@ class SSHService:
         self.on_disconnected = None
         self.on_reconnecting = None
 
-    def setup(self, host, port, username, password):
+    def setup(self, host, username, password):
         self.host = host
-        self.port = port
         self.username = username
         self.password = password
 
