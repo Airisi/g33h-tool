@@ -41,7 +41,6 @@ calibration_tool/
 │   ├── generated/              # pyuic 生成的 .py（勿手改）
 │   └── main_window.py          # UI 逻辑
 │
-├── controllers/                # 控制层
 ├── services/                   # SSH & 校准逻辑
 ├── models/                     # 数据模型
 ├── utils/                      # 工具类（日志、异常）

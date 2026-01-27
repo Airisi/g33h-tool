@@ -76,7 +76,8 @@ class SSHService:
         self._reconnect_running = False
         if self.client:
             try:
-                self.client.close()
+                if self.is_connected():
+                    self.client.close()
             finally:
                 self._invalidate()
 

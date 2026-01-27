@@ -3,14 +3,16 @@ import json
 import os
 import re
 import threading
+import xml.etree.ElementTree as ET
 
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QTextCursor, QTextCharFormat, QColor, QAction
-from PySide6.QtWidgets import QMainWindow, QApplication, QStyle
+from PySide6.QtWidgets import QMainWindow
 
+from services.ot_client import OTClient, ENCODING_XML
 from ui.generated.ui_main_window import Ui_MainWindow
 from services.ssh_service import SSHService
 from services.libcmx_service import LibCMXService
+from utils.log_manager import LogManager
+
 
 class MainWindow(QMainWindow, Ui_MainWindow):
 
@@ -20,21 +22,17 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         super().__init__()
         self.setupUi(self)
 
-        # 初始化日志状态
-        self._last_log_tpl = None
-        self._last_log_pos = None
-
         # 板卡资源映射表
         self.module_list: list[dict] = []
         self.slot_current = None       # 当前选择的板卡槽号
 
-        # 设置日志右键菜单
-        self.tb_log.setContextMenuPolicy(Qt.CustomContextMenu)
-        self.tb_log.customContextMenuRequested.connect(self.show_log_context_menu)
-
         # 绑定按钮
         self.btn_connect.clicked.connect(self.on_connect_clicked)
         self.btn_disconnect.clicked.connect(self.on_disconnect_clicked)
+
+        self.btn_OTConnect.clicked.connect(self.on_btn_OTConnect_clicked)
+        self.btn_OTDisconnect.clicked.connect(self.on_btn_OTDisconnect_clicked)
+
         self.cmb_board_type.currentIndexChanged.connect(self.update_current_board_resource)
         self.btn_refresh_3phase.clicked.connect(self.refresh_3phase_values)
 
@@ -45,6 +43,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.le_username.setText(config.get("username", ""))
             self.le_password.setText(config.get("password", ""))
 
+        self.log = LogManager(self.tb_log)
+
         # 创建 SSHService 绑定 SSH 信号
         self.ssh = SSHService()
         self.ssh.on_connected = self.on_ssh_connected
@@ -54,24 +54,12 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         # 创建 LibCMXService
         self.libcmx = LibCMXService(self.ssh)
 
-    # ===== 日志右键菜单 =====
-    def show_log_context_menu(self, point):
-        # 获取默认右键菜单
-        menu = self.tb_log.createStandardContextMenu()
-
-        # Qt 自带垃圾桶图标
-        trash_icon = QApplication.style().standardIcon(QStyle.SP_DialogResetButton)
-
-        # 自定义“清空”动作
-        clear_action = QAction(trash_icon, "Clear All", self.tb_log)
-        clear_action.triggered.connect(self.tb_log.clear)
-
-        # 添加分隔符和自定义动作
-        menu.addSeparator()
-        menu.addAction(clear_action)
-
-        # 显示菜单
-        menu.exec(self.tb_log.mapToGlobal(point))
+        self.ot_client = OTClient()
+        self.ot_client.log_signal.connect(self.on_ot_log)
+        self.ot_client.packet_received.connect(self.on_ot_packet_received)
+        self.ot_client.on_connected = self.on_ot_connected
+        self.ot_client.on_disconnected = self.on_ot_disconnected
+        self.ot_client.on_reconnecting = self.on_ot_reconnecting
 
     def set_ssh_status(self, text, bg_color):
         self.lbl_ssh_status.setText(text)
@@ -86,24 +74,18 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             """
         )
 
-    def append_log(self, text, color="#000000"):
-        tpl = re.sub(r'\d+', '#', text)
-        cursor = self.tb_log.textCursor()
-
-        if tpl == self._last_log_tpl and self._last_log_pos is not None:
-            cursor.setPosition(self._last_log_pos)
-            cursor.select(QTextCursor.LineUnderCursor)
-            cursor.removeSelectedText()
-            cursor.deleteChar()
-        else:
-            cursor.movePosition(QTextCursor.End)
-            self._last_log_pos = cursor.position()
-            self._last_log_tpl = tpl
-
-        fmt = QTextCharFormat()
-        fmt.setForeground(QColor(color))
-        cursor.insertText(text + "\n", fmt)
-        self.tb_log.moveCursor(QTextCursor.End)
+    def set_ot_status(self, text, bg_color):
+        self.lbl_OTStatus.setText(text)
+        self.lbl_OTStatus.setStyleSheet(
+            f"""
+            QLabel {{
+                background-color: {bg_color};
+                color: white;
+                padding: 4px 8px;
+                border-radius: 4px;
+            }}
+            """
+        )
 
     def save_ssh_config(self, device_info):
         try:
@@ -146,7 +128,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         t.start()
 
     def on_disconnect_clicked(self):
-        self.append_log("用户手动断开 SSH", "#6ec6ff")  # 浅蓝
+        self.log.warning("用户手动断开 SSH")  # 浅蓝
         self.ssh.close()
         self.set_ssh_status("已断开", "#9e9e9e")  # 浅灰
         self.btn_connect.setEnabled(True)
@@ -155,7 +137,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
     # ===== SSH 信号回调 =====
     def on_ssh_connected(self):
         self.set_ssh_status("已连接", "#2ecc71")  # 绿色
-        self.append_log("SSH 已连接", "#2ecc71")
+        self.log.info("SSH 已连接")
         self.btn_connect.setEnabled(False)
         self.btn_disconnect.setEnabled(True)
 
@@ -164,13 +146,118 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
     def on_ssh_disconnected(self, reason):
         self.set_ssh_status("已断开", "#e74c3c")  # 红色
-        self.append_log(f"SSH 异常断开：{reason}", "#e74c3c")
+        self.log.warning(f"SSH 异常断开：{reason}")
         self.btn_connect.setEnabled(True)
         self.btn_disconnect.setEnabled(False)
 
     def on_ssh_reconnecting(self, attempt):
+        if attempt == 1:
+            return
         self.set_ssh_status("连接中", "#f39c12")  # 橙色
-        self.append_log(f"SSH 连接中，第 {attempt} 次尝试", "#f39c12")
+        self.log.warning(f"SSH 连接中，第 {attempt} 次尝试")
+
+    def on_btn_OTConnect_clicked(self):
+        self.btn_OTConnect.setEnabled(False)
+        self.btn_OTDisconnect.setEnabled(True)
+        ip = self.le_OTService.text().strip()
+        if not ip:
+            self.log.warning("请输入 OT 服务 IP")
+            return
+
+        self.ot_client.connect(ip)
+
+    def on_btn_OTDisconnect_clicked(self):
+        """
+        点击 OT 断开按钮
+        """
+        try:
+            self.ot_client.disconnect()
+        except Exception as e:
+            self.log.error(f"用户手动断开OT异常：{e}")
+        finally:
+            self.btn_OTConnect.setEnabled(True)
+            self.btn_OTDisconnect.setEnabled(False)
+            self.on_ot_disconnected("用户手动断开")
+
+
+    def on_ot_connected(self):
+        self.set_ot_status("已连接", "#2ecc71")  # 绿色
+        self.log.info("Onlly 测试仪连接成功")
+        self.btn_OTConnect.setEnabled(False)
+        self.btn_OTDisconnect.setEnabled(True)
+
+    def on_ot_disconnected(self, reason):
+        self.set_ot_status("已断开", "#e74c3c")  # 红色
+        self.log.warning(f"OT 断开：{reason}")
+        self.btn_OTConnect.setEnabled(True)
+        self.btn_OTDisconnect.setEnabled(False)
+
+    def on_ot_reconnecting(self, attempt):
+        if attempt == 1:
+            return
+        self.set_ot_status("连接中", "#f39c12")  # 橙色
+        self.log.warning(f"OT 连接中，第 {attempt} 次尝试")
+        self.on_btn_OTConnect_clicked()
+
+    def on_ot_log(self, level, text):
+        """
+        OTClient 日志槽
+        level: debug / warning / error / info
+        text: 日志内容
+        """
+        if level == "info":
+            self.log.info(text)
+        elif level == "warning":
+            self.log.warning(text)
+        elif level == "error":
+            self.log.error(text)
+        else:
+            self.log.debug(text)  # 默认当作 debug
+
+    def on_ot_packet_received(self, head, payload: bytes):
+        synf, version, ptype, encoding, pindx, msgid, dsize, reserve = head
+
+        try:
+            payload_text  = payload.decode("utf-8", errors="ignore") if encoding == ENCODING_XML else "<RAW DATA>"
+        except Exception:
+            payload_text  = "<解析失败>"
+
+        self.log.debug(f"[packet received: MsgID={msgid}, PType=0x{ptype:02X}, PIndex={pindx}, Encoding={encoding}, len={dsize}]")
+
+        # 根据 msgID 做业务处理
+        if msgid == 1003:
+            if self.ot_client.msgid_send == 0x0001:
+                # 申请控制权: 开入开出初始化
+                self.log.info("------------- 测试仪：开入开出当前状态 --------------")
+            else:
+                self.log.info("------------- 测试仪：开入开出变位 --------------")
+        elif msgid == 1004:
+            self.log.warning("------------- 测试仪：硬件故障告警 --------------")
+        elif msgid == 1010:
+            self.log.info("------------- 测试仪：测试结果 --------------")
+        elif msgid == 1000:
+            self.log.info("------------- 测试仪：硬件基本信息 --------------");
+        elif msgid == 1006:
+            self.log.info("------------- 测试仪：试验开始 --------------");
+        elif msgid == 1007:
+            self.log.info("------------- 测试仪：试验停止 --------------");
+        elif msgid == 1008:
+            self.log.info("------------- 测试仪：试验过程中, 当前所处的测试状态索引号 --------------")
+        elif msgid == 1009:
+            self.log.info("------------- 测试仪：试验过程中, 刷新数据上送（中间数据） --------------")
+        elif msgid == 1011:
+            self.log.info("------------- 测试仪：PPS 对时信息报文 --------------")
+        elif msgid == 1012:
+            self.log.info("------------- 测试仪：试验过程中, 当前输出电压电流跟踪 --------------")
+        elif msgid == 1023:
+            self.log.info("------------- 测试仪：试验过程中, 无参数上传的开关量记录事件 --------------")
+        elif msgid == 26:
+            self.log.info("------------- 测试仪：获取硬件配置 --------------")
+
+        if(dsize > 0):
+            self.log.debug(f"报文数据：\n{payload_text }\n")
+        else:
+            self.log.debug("报文数据：无\n")
 
     def update_libcmx_version(self):
         """
@@ -180,7 +267,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             version = self.libcmx.get_version()
             self.le_lib_version.setText(f"{version}")
         except Exception as e:
-            self.append_log(f"获取 Libcmx 库版本失败: {e}")
+            self.log.error(f"获取 Libcmx 库版本失败: {e}")
 
     def update_module_info(self):
         """
@@ -215,7 +302,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.le_board_num.setText(str(len(self.module_list)))
 
         except Exception as e:
-            self.append_log(f"板卡扫描失败: {e}", color="#ff0000")
+            self.log.error(f"板卡扫描失败: {e}")
 
     def update_current_board_resource(self):
         self.slot_current = self.cmb_board_type.currentData()
@@ -325,4 +412,4 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.le_ic_ph.setText(f"{phc_i:.4f}")
 
         except Exception as e:
-            self.append_log(f"三相电测量刷新失败: {e}", color="#ff0000")
+            self.log.error(f"三相电测量刷新失败: {e}")
