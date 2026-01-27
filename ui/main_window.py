@@ -36,6 +36,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.btn_connect.clicked.connect(self.on_connect_clicked)
         self.btn_disconnect.clicked.connect(self.on_disconnect_clicked)
         self.cmb_board_type.currentIndexChanged.connect(self.update_current_board_resource)
+        self.btn_refresh_3phase.clicked.connect(self.refresh_3phase_values)
 
         # 自动加载配置
         config = self.load_ssh_config()
@@ -103,6 +104,22 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         fmt.setForeground(QColor(color))
         cursor.insertText(text + "\n", fmt)
         self.tb_log.moveCursor(QTextCursor.End)
+
+    def save_ssh_config(self, device_info):
+        try:
+            with open(self.CONFIG_FILE, "w") as f:
+                json.dump(device_info, f)
+        except Exception as e:
+            print("保存 SSH 配置失败:", e)
+
+    def load_ssh_config(self):
+        if os.path.exists(self.CONFIG_FILE):
+            try:
+                with open(self.CONFIG_FILE, "r") as f:
+                    return json.load(f)
+            except Exception as e:
+                print("加载 SSH 配置失败:", e)
+        return None
 
     # ===== 按钮回调 =====
     def on_connect_clicked(self):
@@ -201,6 +218,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.append_log(f"板卡扫描失败: {e}", color="#ff0000")
 
     def update_current_board_resource(self):
+        self.slot_current = self.cmb_board_type.currentData()
         if not self.slot_current:
             self.le_board_resource.clear()
             return
@@ -210,18 +228,101 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 self.le_board_resource.setText(module.get("resource", ""))
                 return
 
-    def save_ssh_config(self, device_info):
-        try:
-            with open(self.CONFIG_FILE, "w") as f:
-                json.dump(device_info, f)
-        except Exception as e:
-            print("保存 SSH 配置失败:", e)
+    def refresh_3phase_values(self):
+        """
+        刷新三相电测量值（A / B / C）
+        - 电压 Ua / Ub / Uc（根据量程选择写入 max / min）
+        - 电流 Ia / Ib / Ic（根据量程选择写入 max / min）
+        - 相位 Ua / Ub / Uc / Ia / Ib / Ic
+        """
+        if not self.slot_current:
+            # 清空电压 / 电流
+            for le in (
+                    self.le_ua_max, self.le_ua_min,
+                    self.le_ub_max, self.le_ub_min,
+                    self.le_uc_max, self.le_uc_min,
+                    self.le_ia_max, self.le_ia_min,
+                    self.le_ib_max, self.le_ib_min,
+                    self.le_ic_max, self.le_ic_min,
+            ):
+                le.clear()
 
-    def load_ssh_config(self):
-        if os.path.exists(self.CONFIG_FILE):
-            try:
-                with open(self.CONFIG_FILE, "r") as f:
-                    return json.load(f)
-            except Exception as e:
-                print("加载 SSH 配置失败:", e)
-        return None
+            # 清空相位
+            for le in (
+                    self.le_ua_ph, self.le_ub_ph, self.le_uc_ph,
+                    self.le_ia_ph, self.le_ib_ph, self.le_ic_ph,
+            ):
+                le.clear()
+            return
+
+        try:
+            data = self.libcmx.get_three_phase_measurement(
+                self.slot_current,
+                self.slot_current
+            )
+
+            # ========= 三相电压 =========
+            ua = data["U"]["A"]
+            ub = data["U"]["B"]
+            uc = data["U"]["C"]
+
+            # ========= 三相电流 =========
+            ia = data["I"]["A"]
+            ib = data["I"]["B"]
+            ic = data["I"]["C"]
+
+            # ========= 相位 =========
+            pha_u = data["phase_U"]["A"]
+            phb_u = data["phase_U"]["B"]
+            phc_u = data["phase_U"]["C"]
+
+            pha_i = data["phase_I"]["A"]
+            phb_i = data["phase_I"]["B"]
+            phc_i = data["phase_I"]["C"]
+
+            # ========= 根据量程写入 =========
+            if self.rb_range_max.isChecked():
+                # 电压
+                self.le_ua_max.setText(f"{ua:.4f}")
+                self.le_ub_max.setText(f"{ub:.4f}")
+                self.le_uc_max.setText(f"{uc:.4f}")
+
+                # 电流
+                self.le_ia_max.setText(f"{ia:.4f}")
+                self.le_ib_max.setText(f"{ib:.4f}")
+                self.le_ic_max.setText(f"{ic:.4f}")
+
+            elif self.rb_range_min.isChecked():
+                # 电压
+                self.le_ua_min.setText(f"{ua:.4f}")
+                self.le_ub_min.setText(f"{ub:.4f}")
+                self.le_uc_min.setText(f"{uc:.4f}")
+
+                # 电流
+                self.le_ia_min.setText(f"{ia:.4f}")
+                self.le_ib_min.setText(f"{ib:.4f}")
+                self.le_ic_min.setText(f"{ic:.4f}")
+
+            else:
+                # 未选择量程
+                for le in (
+                        self.le_ua_max, self.le_ua_min,
+                        self.le_ub_max, self.le_ub_min,
+                        self.le_uc_max, self.le_uc_min,
+                        self.le_ia_max, self.le_ia_min,
+                        self.le_ib_max, self.le_ib_min,
+                        self.le_ic_max, self.le_ic_min,
+                ):
+                    le.clear()
+
+            # ========= 相位 =========
+            self.le_ua_ph.setText(f"{pha_u:.4f}")
+            self.le_ub_ph.setText(f"{phb_u:.4f}")
+            self.le_uc_ph.setText(f"{phc_u:.4f}")
+
+            self.le_ia_ph.setText(f"{pha_i:.4f}")
+            self.le_ib_ph.setText(f"{phb_i:.4f}")
+            self.le_ic_ph.setText(f"{phc_i:.4f}")
+
+        except Exception as e:
+            self.append_log(f"三相电测量刷新失败: {e}", color="#ff0000")

@@ -86,6 +86,58 @@ class LibCMXService:
 
         return modules
 
+    def get_three_phase_measurement(self, slot: str, dev_path: str) -> dict:
+        """
+        获取指定板卡三相测量值（电压、电流、相位）
+
+        @param slot: 板卡槽号
+        @param dev_path: 板卡设备路径，例如 /dev/D
+        @return: dict，结构如下
+            {
+                "U": {"A": float, "B": float, "C": float},
+                "I": {"A": float, "B": float, "C": float},
+                "phase_U": {"A": float, "B": float, "C": float},
+                "phase_I": {"A": float, "B": float, "C": float},
+            }
+        """
+        cmd = f"demo-libcmx -p {slot} /dev/{dev_path}"
+        out, _ = self.ssh.execute(cmd)
+
+        result = {
+            "U": {"A": 0.0, "B": 0.0, "C": 0.0},
+            "I": {"A": 0.0, "B": 0.0, "C": 0.0},
+            "phase_U": {"A": 0.0, "B": 0.0, "C": 0.0},
+            "phase_I": {"A": 0.0, "B": 0.0, "C": 0.0},
+        }
+
+        # 电压 RMS
+        u_match = re.search(r"【电压 RMS】\(V\)\s+Ua=(\S+)\s+Ub=(\S+)\s+Uc=(\S+)", out)
+        if u_match:
+            result["U"]["A"] = float(u_match.group(1))
+            result["U"]["B"] = float(u_match.group(2))
+            result["U"]["C"] = float(u_match.group(3))
+
+        # 电流 RMS
+        i_match = re.search(r"【电流 RMS】\(A\)\s+Ia=(\S+)\s+Ib=(\S+)\s+Ic=(\S+)", out)
+        if i_match:
+            result["I"]["A"] = float(i_match.group(1))
+            result["I"]["B"] = float(i_match.group(2))
+            result["I"]["C"] = float(i_match.group(3))
+
+        # 相位
+        phase_match = re.search(
+            r"【相位】\(°\)\s+U:\s+A=(\S+)\s+B=(\S+)\s+C=(\S+)\s+I:\s+A=(\S+)\s+B=(\S+)\s+C=(\S+)",
+            out,
+        )
+        if phase_match:
+            result["phase_U"]["A"] = float(phase_match.group(1))
+            result["phase_U"]["B"] = float(phase_match.group(2))
+            result["phase_U"]["C"] = float(phase_match.group(3))
+            result["phase_I"]["A"] = float(phase_match.group(4))
+            result["phase_I"]["B"] = float(phase_match.group(5))
+            result["phase_I"]["C"] = float(phase_match.group(6))
+
+        return result
 
     def reboot_module(self, slot: str):
         """
