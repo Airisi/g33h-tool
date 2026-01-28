@@ -36,6 +36,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.cmb_board_type.currentIndexChanged.connect(self.update_current_board_resource)
         self.btn_refresh_3phase.clicked.connect(self.refresh_3phase_values)
 
+        self.btn_cal_all.clicked.connect(self.on_btn_cal_all_clicked)
+
         # 自动加载配置
         config = self.load_ssh_config()
         if config:
@@ -224,6 +226,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self.log.debug(f"[packet received: MsgID={msgid}, PType=0x{ptype:02X}, PIndex={pindx}, Encoding={encoding}, len={dsize}]")
 
+        root = ET.fromstring(payload_text)
+
         # 根据 msgID 做业务处理
         if msgid == 1003:
             if self.ot_client.msgid_send == 0x0001:
@@ -237,6 +241,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.log.info("------------- 测试仪：测试结果 --------------")
         elif msgid == 1000:
             self.log.info("------------- 测试仪：硬件基本信息 --------------");
+            # 查找 DevID
+            dev_id_elem = root.find("./param[@id='DevID']")
+            dev_id = dev_id_elem.text if dev_id_elem is not None else None
+            self.le_DevID.setText(dev_id)
         elif msgid == 1006:
             self.log.info("------------- 测试仪：试验开始 --------------");
         elif msgid == 1007:
@@ -413,3 +421,71 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         except Exception as e:
             self.log.error(f"三相电测量刷新失败: {e}")
+
+
+    def on_btn_cal_all_clicked(self):
+        """
+        点击全部校准按钮
+        """
+        if not self.slot_current:
+            self.log.warning("请先选择板卡进行校准")
+            return
+
+        self.btn_cal_all.setEnabled(False)
+        self.progressBar_cal.setValue(0)
+        self.set_progress_color("#4CAF50")  # 绿色
+
+        try:
+            # 全通道最大量程校准
+            self.log.info(f"板卡槽号 {self.slot_current} 开始全通道最大量程校准")
+            self.progressBar_cal.setValue(10)
+            success = self.libcmx.calibrate_ai_channels(self.slot_current, channel=255, cal_type="max")
+            self.progressBar_cal.setValue(50)
+            self.libcmx.print_ai_calibration()
+
+            if not success:
+                self.log.error("全通道最大量程校准异常，退出")
+                return  # 出现异常立即退出
+
+            self.log.info("全通道最大量程校准成功")
+
+            # 全通道最小量程校准
+            self.log.info(f"板卡槽号 {self.slot_current} 开始全通道最小量程校准")
+            self.progressBar_cal.setValue(60)
+            success = self.libcmx.calibrate_ai_channels(self.slot_current, channel=255, cal_type="min")
+            self.progressBar_cal.setValue(90)
+            self.libcmx.print_ai_calibration()
+
+            if not success:
+                self.log.error("全通道最小量程校准异常，退出")
+                return  # 出现异常立即退出
+
+            self.progressBar_cal.setValue(100)
+            self.log.info(f"板卡槽号 {self.slot_current} 全部校准成功")
+
+        except Exception as e:
+            self.log.error(f"全部校准失败: {e}")
+        finally:
+            self.btn_cal_all.setEnabled(True)
+            # 校准完成或异常，确保进度条结束状态
+            if self.progressBar_cal.value() < 100:
+                self.set_progress_color("#F44336")  # 红色
+
+
+    def set_progress_color(self, color: str):
+        self.progressBar_cal.setStyleSheet(f"""
+            QProgressBar {{
+                border: 1px solid #CCCCCC;
+                border-radius: 8px;
+                text-align: center;
+                background-color: #F0F0F0;
+                color: #333333;
+                font-size: 11pt;
+                height: 20px;
+            }}
+        
+            QProgressBar::chunk {{
+                border-radius: 8px;
+                background-color: {color};
+            }}
+            """)

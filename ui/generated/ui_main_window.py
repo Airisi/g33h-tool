@@ -113,17 +113,18 @@ class Ui_MainWindow(object):
 
         self.horizontalLayout_3.addWidget(self.le_OTService)
 
-        self.lbl_DevIP = QLabel(self.centralwidget)
-        self.lbl_DevIP.setObjectName(u"lbl_DevIP")
-        self.lbl_DevIP.setFont(font)
+        self.lbl_DevID = QLabel(self.centralwidget)
+        self.lbl_DevID.setObjectName(u"lbl_DevID")
+        self.lbl_DevID.setFont(font)
 
-        self.horizontalLayout_3.addWidget(self.lbl_DevIP)
+        self.horizontalLayout_3.addWidget(self.lbl_DevID)
 
-        self.le_DevIP = QLineEdit(self.centralwidget)
-        self.le_DevIP.setObjectName(u"le_DevIP")
-        self.le_DevIP.setFont(font)
+        self.le_DevID = QLineEdit(self.centralwidget)
+        self.le_DevID.setObjectName(u"le_DevID")
+        self.le_DevID.setFont(font)
+        self.le_DevID.setReadOnly(True)
 
-        self.horizontalLayout_3.addWidget(self.le_DevIP)
+        self.horizontalLayout_3.addWidget(self.le_DevID)
 
         self.lbl_OTStatus = QLabel(self.centralwidget)
         self.lbl_OTStatus.setObjectName(u"lbl_OTStatus")
@@ -716,7 +717,22 @@ class Ui_MainWindow(object):
 
         self.progressBar_cal = QProgressBar(self.widget_cal_manual)
         self.progressBar_cal.setObjectName(u"progressBar_cal")
-        self.progressBar_cal.setValue(24)
+        self.progressBar_cal.setStyleSheet(u"QProgressBar {\n"
+"    border: 1px solid #CCCCCC;     /* \u7ec6\u8fb9\u6846 */\n"
+"    border-radius: 8px;            /* \u5706\u89d2 */\n"
+"    text-align: center;            /* \u5c45\u4e2d\u663e\u793a\u6587\u5b57 */\n"
+"    background-color: #F0F0F0;     /* \u6d45\u7070\u80cc\u666f */\n"
+"    color: #333333;                /* \u6587\u5b57\u989c\u8272 */\n"
+"    font-size: 11pt;\n"
+"    height: 20px;\n"
+"}\n"
+"\n"
+"QProgressBar::chunk {\n"
+"    border-radius: 8px;             /* \u548c\u6574\u4f53\u5706\u89d2\u4e00\u81f4 */\n"
+"    background-color: #4CAF50;      /* \u7eff\u8272\u5757 */\n"
+"}\n"
+"")
+        self.progressBar_cal.setValue(0)
 
         self.grid_cal_manual.addWidget(self.progressBar_cal, 7, 0, 1, 4)
 
@@ -819,11 +835,11 @@ class Ui_MainWindow(object):
         self.lbl_ssh_status.setText(QCoreApplication.translate("MainWindow", u"\u672a\u8fde\u63a5", None))
         self.btn_connect.setText(QCoreApplication.translate("MainWindow", u"\u8fde\u63a5", None))
         self.btn_disconnect.setText(QCoreApplication.translate("MainWindow", u"\u65ad\u5f00", None))
-        self.lbl_OTService.setText(QCoreApplication.translate("MainWindow", u"TCP\u670d\u52a1\u5668\uff1a", None))
+        self.lbl_OTService.setText(QCoreApplication.translate("MainWindow", u"\u6d4b\u8bd5\u4eeaIP\uff1a", None))
         self.le_OTService.setText(QCoreApplication.translate("MainWindow", u"192.168.73.220", None))
         self.le_OTService.setPlaceholderText(QCoreApplication.translate("MainWindow", u"TCP\u670d\u52a1\u5668", None))
-        self.lbl_DevIP.setText(QCoreApplication.translate("MainWindow", u"\u6d4b\u8bd5\u4eeaIP\uff1a", None))
-        self.le_DevIP.setPlaceholderText(QCoreApplication.translate("MainWindow", u"\u6d4b\u8bd5\u4eeaIP", None))
+        self.lbl_DevID.setText(QCoreApplication.translate("MainWindow", u"\u6d4b\u8bd5\u4eeaID\uff1a", None))
+        self.le_DevID.setPlaceholderText("")
         self.lbl_OTStatus.setText(QCoreApplication.translate("MainWindow", u"\u672a\u8fde\u63a5", None))
         self.btn_OTConnect.setText(QCoreApplication.translate("MainWindow", u"\u8fde\u63a5", None))
         self.btn_OTDisconnect.setText(QCoreApplication.translate("MainWindow", u"\u65ad\u5f00", None))

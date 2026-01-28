@@ -15,6 +15,8 @@ class LibCMXService:
 
     def __init__(self, ssh: SSHService):
         self.ssh = ssh
+        # 用于维护最新一次AI校准结果
+        self.ai_calibration_result = {}  # {channel_name: {"ref": float, "actual": float, "status": bool}}
 
     # ---------------- 核心命令 ----------------
     def get_version(self) -> str:
@@ -138,6 +140,80 @@ class LibCMXService:
             result["phase_I"]["C"] = float(phase_match.group(6))
 
         return result
+
+    def calibrate_ai_channels(self, slot: str, channel: int = 255, cal_type: str = "max") -> bool:
+        """
+        校准电压/电流通道（AI）
+
+        @param slot: 板卡槽号
+        @param channel: 255 表示全部通道，其他数字表示单独通道
+        @param cal_type: "max" 或 "min"，控制校准为最大或最小
+        @return: bool, True 表示校准成功，False 表示有异常
+        """
+        ref_map = {"min": 0, "max": 1}
+        ref_src = ref_map.get(cal_type.lower(), 1)
+
+        # 执行校准命令
+        cmd = f"demo-libcmx -J {slot} {channel} {ref_src}"
+        out, err = self.ssh.execute(cmd)
+        output = out  # 只取 stdout
+
+        pattern = re.compile(
+            r"channel\s+\d+\s+(\S+):\s+([\d\.]+):\s+([\d\.]+)\s+[VA],\s+([\d\.]+):\s+([\d\.]+)\s+[VA]"
+        )
+
+        ignore_channels = {"I_N", "U_N"}
+        success = True  # 默认成功
+
+        for line in output.splitlines():
+            match = pattern.search(line)
+            if not match:
+                continue
+
+            ch_name = match.group(1)
+            if ch_name in ignore_channels:
+                continue
+
+            ref_min = float(match.group(2))
+            actual_min = float(match.group(3))
+            ref_max = float(match.group(4))
+            actual_max = float(match.group(5))
+
+            if cal_type.lower() == "max":
+                ref_val = ref_max
+                actual_val = actual_max
+            else:
+                ref_val = ref_min
+                actual_val = actual_min
+
+            tolerance = ref_val * 0.10
+            status = abs(ref_val - actual_val) <= tolerance
+
+            # 更新全局结果
+            self.ai_calibration_result[ch_name] = {
+                "ref": ref_val,
+                "actual": actual_val,
+                "status": status
+            }
+
+            # 单通道校准只关心这一通道的状态
+            if channel != 255 and int(ch_name.split("_")[-1], 16) == channel:
+                success = status
+
+            # 全部通道校准，任何通道异常都标记失败
+            if channel == 255 and not status:
+                success = False
+
+        return success
+
+    def print_ai_calibration(self):
+        """打印最近一次 AI 校准结果"""
+        for ch_name, val in self.ai_calibration_result.items():
+            print(
+                f"{ch_name}: 参考值={val['ref']:.3f} V/A, "
+                f"实际值={val['actual']:.3f} V/A, "
+                f"状态={'OK' if val['status'] else '异常'}"
+            )
 
     def reboot_module(self, slot: str):
         """
