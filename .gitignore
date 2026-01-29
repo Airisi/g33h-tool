@@ -128,4 +128,4 @@ dmypy.json
 .pyre/
 
 # SSH config file
-ssh_config.json
+device_config.json

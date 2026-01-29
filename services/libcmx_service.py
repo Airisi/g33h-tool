@@ -16,26 +16,30 @@ class LibCMXService:
     def __init__(self, ssh: SSHService):
         self.ssh = ssh
         # 用于维护最新一次AI校准结果
-        self.ai_calibration_result = {}  # {channel_name: {"ref": float, "actual": float, "status": bool}}
+        self.ai_calibration_result = {}
 
     # ---------------- 核心命令 ----------------
-    def get_version(self) -> str:
+    def get_version(self) -> tuple[str, str]:
         """
         获取 demo-libcmx 版本信息
-        返回主版本.次版本，例如 2.46
+        返回两个版本：
+            1. demo version + demo libcmx，例如 "1.0 (2.47)"
+            2. libcmx version，例如 "2.47"
         """
         out, _ = self.ssh.execute("demo-libcmx -v")
-        match = re.search(r"libcmx version:\s*(\S+)", out)
-        if match:
-            hex_ver_str = match.group(1)  # 例如 '0x022e'
-            try:
-                ver_int = int(hex_ver_str, 16)
-                major = (ver_int >> 8) & 0xFF
-                minor = ver_int & 0xFF
-                return f"{major}.{minor}"
-            except Exception:
-                return hex_ver_str  # 转换失败则原样返回
-        return out.strip()
+
+        # 匹配 demo version 和 demo libcmx
+        demo_match = re.search(r"demo version\s*:\s*([\d.]+).*?demo libcmx\s*:\s*([\d.]+)", out, re.S)
+        if demo_match:
+            demo_combined = f"{demo_match.group(1)} ({demo_match.group(2)})"
+        else:
+            demo_combined = "未知"
+
+        # 匹配 libcmx version
+        libcmx_match = re.search(r"libcmx version\s*:\s*([\d.]+)", out)
+        libcmx_version = libcmx_match.group(1) if libcmx_match else "未知"
+
+        return demo_combined, libcmx_version
 
     def scan_modules(self) -> list[dict]:
         """
@@ -141,79 +145,208 @@ class LibCMXService:
 
         return result
 
-    def calibrate_ai_channels(self, slot: str, channel: int = 255, cal_type: str = "max") -> bool:
+    def calibrate_ai(self, slot: str, channel: int = 255, cal_type: str = "max") -> bool:
         """
-        校准电压/电流通道（AI）
+        校准 AI 通道
 
-        @param slot: 板卡槽号
-        @param channel: 255 表示全部通道，其他数字表示单独通道
-        @param cal_type: "max" 或 "min"，控制校准为最大或最小
-        @return: bool, True 表示校准成功，False 表示有异常
+        @param slot: 槽号
+        @param channel: 255=全部通道，否则=单通道
+        @param cal_type: "max" / "min"
+        @return: True=校准命令执行成功(检测到 OK)，False=失败
         """
         ref_map = {"min": 0, "max": 1}
         ref_src = ref_map.get(cal_type.lower(), 1)
 
-        # 执行校准命令
         cmd = f"demo-libcmx -J {slot} {channel} {ref_src}"
         out, err = self.ssh.execute(cmd)
-        output = out  # 只取 stdout
 
-        pattern = re.compile(
-            r"channel\s+\d+\s+(\S+):\s+([\d\.]+):\s+([\d\.]+)\s+[VA],\s+([\d\.]+):\s+([\d\.]+)\s+[VA]"
+        output = (out or "") + "\n" + (err or "")
+
+        # 只要出现 OK 就认为校准成功
+        if re.search(r"\bOK\b", output):
+            return True
+
+        return False
+
+    def _read_ai_calibration_values(self, slot: str) -> dict:
+        cmd = f"demo-libcmx -C {slot}"
+        out, err = self.ssh.execute(cmd)
+        output = out or ""
+
+        mag_pattern = re.compile(
+            r"channel\s+(\d+)\s+(\S+):\s+"
+            r"([-\d\.]+):\s+([-\d\.]+)\s+(\S+),\s+"
+            r"([-\d\.]+):\s+([-\d\.]+)\s+(\S+),"
         )
 
-        ignore_channels = {"I_N", "U_N"}
-        success = True  # 默认成功
+        phase_ref_pattern = re.compile(r",\s*([-\d\.]+)°\s*:")
+        phase_actual_pattern = re.compile(r":\s*([-\d\.]+)\s*°")
+
+        result = {}
 
         for line in output.splitlines():
-            match = pattern.search(line)
-            if not match:
+            m = mag_pattern.search(line)
+            if not m:
                 continue
 
-            ch_name = match.group(1)
+            ch_index = int(m.group(1))
+            ch_name = m.group(2)
+
+            ref1 = float(m.group(3))
+            act1 = float(m.group(4))
+            unit1 = m.group(5)
+
+            ref2 = float(m.group(6))
+            act2 = float(m.group(7))
+            unit2 = m.group(8)
+
+            # 相位参考角度
+            ref_ph = 0.0
+            m_ref = phase_ref_pattern.search(line)
+            if m_ref:
+                ref_ph = float(m_ref.group(1))
+
+            # 相位实际角度：取冒号后的3个
+            act_ph_list = []
+            if m_ref:
+                tail = line[m_ref.end():]
+                act_ph_list = [float(x) for x in phase_actual_pattern.findall(tail)]
+                act_ph_list = act_ph_list[:3]
+
+            result[ch_name] = {
+                "index": ch_index,
+                "mag1": {"ref": ref1, "actual": act1, "unit": unit1},
+                "mag2": {"ref": ref2, "actual": act2, "unit": unit2},
+                "phase": {"ref": ref_ph, "actuals": act_ph_list, "unit": "deg"},
+                "raw": line,
+            }
+
+        return result
+
+
+    def check_ai_calibration(
+            self,
+            slot: str,
+            channel: int = 255,
+            cal_type: str = "all",      # "min" / "max" / "all"
+            tol_mag: float = 0.20,
+            abs_tol_phase: float = 2
+    ) -> bool:
+        """
+        读取 AI 校准结果并进行校验
+
+        :param slot: 槽号
+        :param channel: 255=全部通道，否则=单通道索引
+        :param cal_type: "max"/"min"/"all" -> 选择校验 mag2 / mag1 / 两者都校验
+        :param tol_mag: 幅值比例误差
+        :param abs_tol_phase: 相位绝对误差(°)
+        :return: True=全部OK / 指定通道OK
+        """
+        self.ai_calibration_result = {}  # 重置结果
+        ignore_channels = {"I_N", "U_N"}
+        values = self._read_ai_calibration_values(slot)
+
+        all_ok = 0
+
+        for ch_name, info in values.items():
             if ch_name in ignore_channels:
                 continue
 
-            ref_min = float(match.group(2))
-            actual_min = float(match.group(3))
-            ref_max = float(match.group(4))
-            actual_max = float(match.group(5))
+            ch_index = info["index"]
+            if channel != 255 and ch_index != channel:
+                continue
 
+            mag1 = info["mag1"]
+            mag2 = info["mag2"]
+            phase = info["phase"]
+
+            # 幅值判定
             if cal_type.lower() == "max":
-                ref_val = ref_max
-                actual_val = actual_max
+                mag_ok = (
+                    abs(mag2["actual"] - mag2["ref"]) / abs(mag2["ref"]) <= tol_mag
+                    if mag2["ref"] != 0 else (mag2["actual"] == 0)
+                )
+            elif cal_type.lower() == "min":
+                mag_ok = (
+                    abs(mag1["actual"] - mag1["ref"]) / abs(mag1["ref"]) <= tol_mag
+                    if mag1["ref"] != 0 else (mag1["actual"] == 0)
+                )
+            else:  # "all"
+                mag1_ok = (
+                    abs(mag1["actual"] - mag1["ref"]) / abs(mag1["ref"]) <= tol_mag
+                    if mag1["ref"] != 0 else (mag1["actual"] == 0)
+                )
+                mag2_ok = (
+                    abs(mag2["actual"] - mag2["ref"]) / abs(mag2["ref"]) <= tol_mag
+                    if mag2["ref"] != 0 else (mag2["actual"] == 0)
+                )
+                mag_ok = mag1_ok and mag2_ok
+
+            # 相位判定：3 个实际角度都要满足
+            ref_ph = float(phase.get("ref", 0.0))
+            actuals = phase.get("actuals", [])
+
+            # 兼容：有些情况下可能没解析到 3 个
+            if not actuals:
+                ph_ok = False
             else:
-                ref_val = ref_min
-                actual_val = actual_min
+                ph_ok = all(abs(float(a) - ref_ph) <= abs_tol_phase for a in actuals)
 
-            tolerance = ref_val * 0.10
-            status = abs(ref_val - actual_val) <= tolerance
+            ok = mag_ok and ph_ok
 
-            # 更新全局结果
             self.ai_calibration_result[ch_name] = {
-                "ref": ref_val,
-                "actual": actual_val,
-                "status": status
+                "index": ch_index,
+
+                "mag1_ref": mag1["ref"],
+                "mag1_actual": mag1["actual"],
+                "mag2_ref": mag2["ref"],
+                "mag2_actual": mag2["actual"],
+
+                "phase_ref": ref_ph,
+                "phase_actuals": actuals,
+
+                "mag_ok": mag_ok,
+                "phase_ok": ph_ok,
+                "ok": ok,
+                "raw": info.get("raw", "")
             }
 
-            # 单通道校准只关心这一通道的状态
-            if channel != 255 and int(ch_name.split("_")[-1], 16) == channel:
-                success = status
+            if ok:
+                all_ok += 1
 
-            # 全部通道校准，任何通道异常都标记失败
-            if channel == 255 and not status:
+        if all_ok == 6:
+            all_ok = True
+        else:
+            all_ok = False
+
+        return all_ok
+
+    def calibrate_phase(self, slot: str) -> bool:
+        """
+        校准指定槽号的电压/电流通道相位
+
+        @param slot: 板卡槽号，必须指定
+        @return: bool, True 表示校准成功，False 表示失败
+        """
+        if not slot:
+            raise ValueError("必须指定槽号进行相位校准")
+
+        # 执行相位校准命令
+        cmd = f"demo-libcmx -P {slot}"
+        out, err = self.ssh.execute(cmd)
+        output = out  # 只取 stdout
+
+        success = False
+        for line in output.splitlines():
+            line = line.strip()
+            if line.upper() == "OK":
+                success = True
+                break
+            elif "ERROR" in line.upper():
                 success = False
+                break
 
         return success
-
-    def print_ai_calibration(self):
-        """打印最近一次 AI 校准结果"""
-        for ch_name, val in self.ai_calibration_result.items():
-            print(
-                f"{ch_name}: 参考值={val['ref']:.3f} V/A, "
-                f"实际值={val['actual']:.3f} V/A, "
-                f"状态={'OK' if val['status'] else '异常'}"
-            )
 
     def reboot_module(self, slot: str):
         """

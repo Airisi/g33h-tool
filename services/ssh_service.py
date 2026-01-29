@@ -3,12 +3,19 @@ import socket
 import threading
 import time
 
-class SSHService:
+from PySide6.QtCore import Signal, QObject
+
+
+class SSHService(QObject):
     """
     - 每秒检测 SSH 可用性
     - 自动重连
     - TCP keepalive
     """
+
+    connected = Signal()
+    disconnected = Signal(str)
+    reconnecting = Signal(int)
 
     def __init__(
             self,
@@ -21,6 +28,7 @@ class SSHService:
             reconnect_interval=3,
             max_reconnect=0,  # 0 表示无限重连
     ):
+        super().__init__()
         self.host = host
         self.port = port
         self.username = username
@@ -37,11 +45,7 @@ class SSHService:
         self._monitor_running = False
         self._reconnect_running = False
         self._manual_close = False
-
-        # 回调接口
-        self.on_connected = None
-        self.on_disconnected = None
-        self.on_reconnecting = None
+        self.has_connected = False
 
     def setup(self, host, username, password):
         self.host = host
@@ -151,8 +155,7 @@ class SSHService:
             return
         self._monitor_running = False
         self._invalidate()
-        if callable(self.on_disconnected):
-            self.on_disconnected(reason)
+        self.disconnected.emit(reason)
         self._start_reconnect()
 
     def _start_reconnect(self):
@@ -166,8 +169,7 @@ class SSHService:
             if self.max_reconnect and attempt >= self.max_reconnect:
                 break
             attempt += 1
-            if callable(self.on_reconnecting):
-                self.on_reconnecting(attempt)
+            self.reconnecting.emit(attempt)
             # 网络不可达则等待
             if not self._is_host_reachable():
                 time.sleep(self.reconnect_interval)
@@ -176,8 +178,7 @@ class SSHService:
                 self._do_connect()
                 self._reconnect_running = False
                 self._start_monitor()
-                if callable(self.on_connected):
-                    self.on_connected()
+                self.connected.emit()
                 return
             except (paramiko.SSHException, socket.error, ConnectionResetError):
                 time.sleep(self.reconnect_interval)

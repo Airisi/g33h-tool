@@ -1,8 +1,9 @@
+from datetime import datetime
 import re
 from PySide6.QtCore import Qt
 from PySide6.QtGui import (
     QTextCursor, QTextCharFormat, QColor,
-    QAction, QGuiApplication
+    QAction
 )
 from PySide6.QtWidgets import QApplication, QStyle
 
@@ -15,10 +16,11 @@ class LogManager:
     - 右键菜单（清空）
     """
 
-    COLOR_ERROR = "#e74c3c"   # 红色：表示错误或异常
-    COLOR_WARN  = "#f39c12"   # 橙色：表示警告或提示
-    COLOR_DEBUG = "#2c3e50"   # 深蓝色：表示调试信息
-    COLOR_INFO  = "#2ecc71"   # 绿色：表示成功或普通信息
+    COLOR_ERROR   = "#e74c3c"   # 红：错误/失败
+    COLOR_WARN    = "#f39c12"   # 橙：警告/可疑
+    COLOR_SUCCESS = "#2ecc71"   # 绿：成功/通过
+    COLOR_INFO    = "#000000"   # 黑：普通信息
+    COLOR_DEBUG   = "#2c3e50"   # 深蓝：调试信息
 
     def __init__(self, text_browser):
         self.tb_log = text_browser
@@ -27,6 +29,9 @@ class LogManager:
         self._last_log_pos = None
 
         self._init_context_menu()
+
+        self.debug_enabled = False  # 是否启用调试日志
+        self.show_time = True
 
     # ================== 右键菜单 ==================
     def _init_context_menu(self):
@@ -55,11 +60,23 @@ class LogManager:
         self._last_log_pos = None
 
     # ================== 核心日志 ==================
-    def _append(self, text, color):
-        tpl = re.sub(r'\d+', '#', text)
+    def _append(self, text: str, color: str):
+        """
+        向 QTextBrowser 添加日志，并根据 self.show_time 控制是否显示时间戳
+        """
+        # 添加时间戳
+        if self.show_time:
+            timestamp = datetime.now().strftime("[%H:%M:%S] ")
+            text_to_insert = timestamp + text
+        else:
+            text_to_insert = text
+
+        # 生成模板，用于去重
+        tpl = re.sub(r'\d+', '#', text_to_insert)
         cursor = self.tb_log.textCursor()
 
         if tpl == self._last_log_tpl and self._last_log_pos is not None:
+            # 替换上一行相同模板
             cursor.setPosition(self._last_log_pos)
             cursor.select(QTextCursor.LineUnderCursor)
             cursor.removeSelectedText()
@@ -70,10 +87,10 @@ class LogManager:
             self._last_log_tpl = tpl
             self.tb_log.moveCursor(QTextCursor.End)
 
-
+        # 设置颜色并插入
         fmt = QTextCharFormat()
         fmt.setForeground(QColor(color))
-        cursor.insertText(text + "\n", fmt)
+        cursor.insertText(text_to_insert + "\n", fmt)
 
     # ================== 对外接口 ==================
     def error(self, text):
@@ -83,7 +100,11 @@ class LogManager:
         self._append(text, self.COLOR_WARN)
 
     def debug(self, text):
-        self._append(text, self.COLOR_DEBUG)
+        if self.debug_enabled:
+            self._append(text, self.COLOR_DEBUG)
 
     def info(self, text):
         self._append(text, self.COLOR_INFO)
+
+    def success(self, text):
+        self._append(text, self.COLOR_SUCCESS)
