@@ -129,3 +129,4 @@ dmypy.json
 
 # SSH config file
 device_config.json
+*.spec
