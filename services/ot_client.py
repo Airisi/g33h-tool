@@ -80,7 +80,7 @@ class OTClient(QObject):
     # 外部接口
     # ==========================================================
 
-    def connect(self, ip: str):
+    def _connect(self, ip: str):
         self.server_ip = ip
         self._manual_close = False
 

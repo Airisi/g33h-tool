@@ -75,6 +75,12 @@ python -m venv venv
 venv\Scripts\activate           # Windows
 ```
 
+更新依赖列表：
+
+```bash
+pip freeze > requirements.txt
+```
+
 安装依赖：
 
 ```bash

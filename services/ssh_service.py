@@ -53,7 +53,7 @@ class SSHService(QObject):
         self.password = password
 
     # ----------------- 外部接口 -----------------
-    def connect(self):
+    def _connect(self):
         """点击连接，立即进入自动重连循环"""
         if self.is_connected():
             return

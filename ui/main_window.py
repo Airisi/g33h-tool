@@ -225,7 +225,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.ssh.setup(host, username, password)
         def _connect():
             try:
-                self.ssh.connect()
+                self.ssh._connect()
                 # 连接成功后保存配置
                 self.save_device_config("ssh", device_info)
             except Exception as e:
@@ -276,7 +276,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         device_info = {"ip": ip}
         self.save_device_config("ot", device_info)
-        self.ot_client.connect(ip)
+        self.ot_client._connect(ip)
 
     def on_btn_OTDisconnect_clicked(self):
         """
