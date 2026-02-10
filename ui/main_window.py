@@ -7,6 +7,7 @@ from PySide6.QtCore import QTimer
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QMainWindow, QApplication
 
+from core.calibration.validator import CalibrationValidator
 from core.transports.onlly_tcp_client import OnllyTcpClient, ENCODING_XML
 from ui.generated.ui_main_window import Ui_MainWindow
 from core.transports.ssh_client import SSHClient
@@ -21,6 +22,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
     def __init__(self):
         super().__init__()
         self.setupUi(self)
+
+        self.validator = CalibrationValidator()
 
         # 板卡资源映射表
         self.module_list: list[dict] = []
@@ -438,42 +441,42 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 self.le_board_resource.setText(module.get("resource", ""))
                 return
 
-    def check_and_mark(self, le, actual, ref, tol=0.001, abs_tol=None):
-        """
-        校验实际值与参考值偏差是否超限（固定值优先，兼容比例）
-
-        判定规则：
-        1. abs_tol != None → 使用绝对偏差
-           |actual - ref| <= abs_tol
-        2. 否则 → 使用比例偏差
-           - ref != 0 : |actual - ref| / |ref| <= tol
-           - ref == 0 : |actual| <= 0   （比例参考为 0）
-
-        :return: True / False
-        """
-
-        # ---------- 固定值判定（优先） ----------
-        if abs_tol is not None:
-            ok = abs(actual - ref) <= abs_tol
-
-        # ---------- 比例判定 ----------
-        else:
-            if ref == 0:
-                ok = (actual == 0)
-            else:
-                ok = abs(actual - ref) / abs(ref) <= tol
-
-        font = le.font()
-        if ok:
-            le.setStyleSheet(
-                f"color:#228B22; font-size:{font.pointSize()}pt;"
-            )
-        else:
-            le.setStyleSheet(
-                f"color:#FF0000; font-size:{font.pointSize()}pt;"
-            )
-
-        return ok
+    # def check_and_mark(self, le, actual, ref, tol=0.001, abs_tol=None):
+    #     """
+    #     校验实际值与参考值偏差是否超限（固定值优先，兼容比例）
+    #
+    #     判定规则：
+    #     1. abs_tol != None → 使用绝对偏差
+    #        |actual - ref| <= abs_tol
+    #     2. 否则 → 使用比例偏差
+    #        - ref != 0 : |actual - ref| / |ref| <= tol
+    #        - ref == 0 : |actual| <= 0   （比例参考为 0）
+    #
+    #     :return: True / False
+    #     """
+    #
+    #     # ---------- 固定值判定（优先） ----------
+    #     if abs_tol is not None:
+    #         ok = abs(actual - ref) <= abs_tol
+    #
+    #     # ---------- 比例判定 ----------
+    #     else:
+    #         if ref == 0:
+    #             ok = (actual == 0)
+    #         else:
+    #             ok = abs(actual - ref) / abs(ref) <= tol
+    #
+    #     font = le.font()
+    #     if ok:
+    #         le.setStyleSheet(
+    #             f"color:#228B22; font-size:{font.pointSize()}pt;"
+    #         )
+    #     else:
+    #         le.setStyleSheet(
+    #             f"color:#FF0000; font-size:{font.pointSize()}pt;"
+    #         )
+    #
+    #     return ok
 
     def is_module_type(self, module_type, module=None):
         """
@@ -501,35 +504,32 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         return True
 
 
-    def refresh_3phase_values(self):
+    def refresh_3phase_values(self) -> bool:
         """
         刷新三相电测量值，并与参考值校验
-        返回：
-            True  - 全部通道在 ±0.1% 内
-            False - 任一通道超差
+
+        @return:
+            True  - 全部通道在容差内
+            False - 任一通道超差 / 前置条件不满足 / 异常
         """
         if not self.ssh.has_connected:
             self.log.warning("无法刷新三相电测量值，SSH 未连接")
             return False
 
-        current_module = next(
-            (m for m in self.module_list if m.get("slot") == self.slot_current),
-            None
-        )
-
         if not self.is_module_type("G33H"):
-            self.log.warning(f"当前选择的板卡不是 G33H（type={current_module.get('type') if current_module else '未知'}）")
+            self.log.warning("当前选择的板卡不是 G33H")
             return False
 
-        all_ok = True
+        # 内部函数：统一更新 UI 颜色
+        def _mark(le, ok: bool):
+            font = le.font()
+            le.setStyleSheet(f"color:{'#228B22' if ok else '#FF0000'}; font-size:{font.pointSize()}pt;")
 
         try:
-            data = self.libcmx.get_three_phase_measurement(
-                self.slot_current,
-                self.slot_current
-            )
+            # 获取板卡测量值
+            data = self.libcmx.get_three_phase_measurement(self.slot_current, self.slot_current)
 
-            # ========= 实测值 =========
+            # 映射通道到 UI 控件
             meas = {
                 "Ua": (data["U"]["A"], data["phase_U"]["A"], self.le_ua, self.le_ua_ph),
                 "Ub": (data["U"]["B"], data["phase_U"]["B"], self.le_ub, self.le_ub_ph),
@@ -539,8 +539,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 "Ic": (data["I"]["C"], data["phase_I"]["C"], self.le_ic, self.le_ic_ph),
             }
 
+            all_ok = True
+
             for ch, (mag, ang, le_mag, le_ang) in meas.items():
-                # 显示
+                # 更新 UI 显示
                 le_mag.setText(f"{mag:.4f}")
                 le_ang.setText(f"{ang:.4f}")
 
@@ -548,15 +550,17 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 if not ref:
                     continue
 
-                # 幅值校验
-                if not self.check_and_mark(le_mag, mag, ref.get("Mag", 0)):
-                    all_ok = False
+                # 幅值 / 相位 校验
+                mag_ok = self.validator.check_ratio(mag, ref.get("Mag", 0), tol_ratio=0.2).ok
+                ang_ok = self.validator.check_phase_deg(ang, ref.get("Ang", 0), abs_tol_deg=0.12).ok
 
-                # 相位校验
-                if not self.check_and_mark(le_ang, ang, ref.get("Ang", 0), abs_tol=0.12):
-                    all_ok = False
+                # 更新 UI 颜色
+                _mark(le_mag, mag_ok)
+                _mark(le_ang, ang_ok)
 
-            return all_ok
+                all_ok &= (mag_ok and ang_ok)  # 记录总体状态
+
+            return bool(all_ok)
 
         except Exception as e:
             self.log.error(f"三相电测量刷新失败: {e}")
