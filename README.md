@@ -33,24 +33,36 @@
 ```text
 calibration_tool/
 ├── main.py                     # 程序入口
-├── requirements.txt
-├── README.md
+├── requirements.txt            # 依赖列表
+├── README.md                   # 项目说明
 │
-├── ui/
+├── ui/                         # UI 相关文件
 │   ├── designer/               # Qt Designer .ui 文件
 │   ├── generated/              # pyuic 生成的 .py（勿手改）
 │   └── main_window.py          # UI 逻辑
 │
-├── services/                   # SSH & 校准逻辑
-├── models/                     # 数据模型
-├── utils/                      # 工具类（日志、异常）
+├── core/                       # 核心业务
+│   ├── calibration/            # 校准业务域
+│   │   ├── calibrator.py       # 校准流程（核心业务）
+│   │   ├── profiles.py         # 校准模板/配置
+│   │   └── validator.py        # 校准结果校验
+│   │
+│   ├── devices/                # 被测设备抽象（DUT）
+│   │   ├── dut.py              # DUT 统一接口
+│   │   └── cmx_client.py           # libcmx 相关封装
+│   │
+│   └── transports/             # 传输/连接层
+│       ├── ssh_client.py 
+│       └── onlly_tcp_client.py
+|
+├── utils/                      # 工具类
+│   └── log_manager.py          # 日志管理
 │
-├── configs/
-│   ├── example.yaml            # 示例配置（提交）
-│   └── local.yaml              # 本地真实配置（不提交）
+├── configs/                    # 配置文件
+|  └── device_config.json       # 自动保存的设备配置
 │
-├── logs/
-└── docs/
+└── docs/                       # 项目文档
+
 ````
 
 ---

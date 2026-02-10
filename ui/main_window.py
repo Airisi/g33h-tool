@@ -1,8 +1,4 @@
-# ui/main_window_logic.py
 import copy
-import json
-import os
-import re
 import threading
 import time
 import xml.etree.ElementTree as ET
@@ -11,17 +7,16 @@ from PySide6.QtCore import QTimer
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QMainWindow, QApplication
 
-from services.ot_client import OTClient, ENCODING_XML
+from core.transports.onlly_tcp_client import OnllyTcpClient, ENCODING_XML
 from ui.generated.ui_main_window import Ui_MainWindow
-from services.ssh_service import SSHService
-from services.libcmx_service import LibCMXService
+from core.transports.ssh_client import SSHClient
+from core.devices.cmx_client import CMXClient
+from core.calibration.profiles import CalibrationProfiles
+from utils.config_manager import save_device_config, load_device_config
 from utils.log_manager import LogManager
-from services.calibration_profiles import CalibrationProfiles
 
 
 class MainWindow(QMainWindow, Ui_MainWindow):
-
-    CONFIG_FILE = "device_config.json"
 
     def __init__(self):
         super().__init__()
@@ -46,28 +41,28 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.btn_ot_start_stop.clicked.connect(self.on_btn_ot_start_stop_clicked)
 
         # 自动加载配置
-        config = self.load_device_config("ssh")
+        config = load_device_config("ssh")
         if config:
             self.le_ip.setText(config.get("host", ""))
             self.le_username.setText(config.get("username", ""))
             self.le_password.setText(config.get("password", ""))
 
-        config = self.load_device_config("ot")
+        config = load_device_config("ot")
         if config:
             self.le_OTService.setText(config.get("ip", ""))
 
         self.log = LogManager(self.tb_log)
 
-        # 创建 SSHService 绑定 SSH 信号
-        self.ssh = SSHService()
+        # 创建 SSHClient 绑定 SSH 信号
+        self.ssh = SSHClient()
         self.ssh.connected.connect(self.on_ssh_connected)
         self.ssh.disconnected.connect(self.on_ssh_disconnected)
         self.ssh.reconnecting.connect(self.on_ssh_reconnecting)
 
-        # 创建 LibCMXService
-        self.libcmx = LibCMXService(self.ssh)
+        # 创建 CMXClient
+        self.libcmx = CMXClient(self.ssh)
 
-        self.ot_client = OTClient()
+        self.ot_client = OnllyTcpClient()
         self.ot_client.log_signal.connect(self.on_ot_log)
         self.ot_client.packet_received.connect(self.on_ot_packet_received)
         self.ot_client.connected.connect(self.on_ot_connected)
@@ -179,41 +174,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             """
         )
 
-    def save_device_config(self, device_type: str, device_info: dict):
-        """
-        保存设备配置到同一个 JSON 文件
-        device_type: "ssh", "ot" 等
-        device_info: 字典，包含 host/ip、用户名、密码等
-        """
-        config = {}
-        if os.path.exists(self.CONFIG_FILE):
-            try:
-                with open(self.CONFIG_FILE, "r", encoding="utf-8") as f:
-                    config = json.load(f)
-            except Exception:
-                pass  # 文件可能为空或损坏，忽略
-
-        config[device_type] = device_info
-        try:
-            with open(self.CONFIG_FILE, "w", encoding="utf-8") as f:
-                json.dump(config, f, ensure_ascii=False, indent=2)
-        except Exception as e:
-            print(f"保存 {device_type} 配置失败:", e)
-
-    def load_device_config(self, device_type: str) -> dict | None:
-        """
-        读取设备配置
-        device_type: "ssh", "ot" 等
-        """
-        if os.path.exists(self.CONFIG_FILE):
-            try:
-                with open(self.CONFIG_FILE, "r", encoding="utf-8") as f:
-                    config = json.load(f)
-                return config.get(device_type)
-            except Exception as e:
-                print(f"加载 {device_type} 配置失败:", e)
-        return None
-
     # ===== 按钮回调 =====
     def on_connect_clicked(self):
         self.btn_connect.setEnabled(False)
@@ -227,7 +187,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             try:
                 self.ssh._connect()
                 # 连接成功后保存配置
-                self.save_device_config("ssh", device_info)
+                save_device_config("ssh", device_info)
             except Exception as e:
                 if self.view:
                     self.view.on_ssh_error(str(e))
@@ -275,7 +235,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             return
 
         device_info = {"ip": ip}
-        self.save_device_config("ot", device_info)
+        save_device_config("ot", device_info)
         self.ot_client._connect(ip)
 
     def on_btn_OTDisconnect_clicked(self):
@@ -316,7 +276,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
     def on_ot_log(self, level, text):
         """
-        OTClient 日志槽
+        OnllyTcpClient 日志槽
         level: debug / warning / error / info
         text: 日志内容
         """

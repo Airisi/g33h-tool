@@ -32,7 +32,7 @@ OTSP_HEAD_FMT = "<cBBBHHII"
 OTSP_HEAD_SIZE = struct.calcsize(OTSP_HEAD_FMT)
 
 
-class OTClient(QObject):
+class OnllyTcpClient(QObject):
     """
     OT 协议 TCP 客户端（控制通道）
     """

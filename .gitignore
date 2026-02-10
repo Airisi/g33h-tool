@@ -127,6 +127,4 @@ dmypy.json
 # Pyre type checker
 .pyre/
 
-# SSH config file
-device_config.json
 *.spec

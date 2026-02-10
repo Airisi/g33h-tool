@@ -6,7 +6,7 @@ import time
 from PySide6.QtCore import Signal, QObject
 
 
-class SSHService(QObject):
+class SSHClient(QObject):
     """
     - 每秒检测 SSH 可用性
     - 自动重连

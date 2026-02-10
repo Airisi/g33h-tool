@@ -1,19 +1,19 @@
 # services/libcmx_service.py
-from services.ssh_service import SSHService
+from core.transports.ssh_client import SSHClient
 import re
 
-class LibCMXService:
+class CMXClient:
     """
-    LibCMXService
+    CMXClient
     ----------------
-    基于 SSHService 封装 demo-libcmx 命令：
+    基于 SSHClient 封装 demo-libcmx 命令：
     - 获取 SDK 版本
     - 扫描设备板卡
     - 读取板卡插槽信息
     - 其他基础命令封装
     """
 
-    def __init__(self, ssh: SSHService):
+    def __init__(self, ssh: SSHClient):
         self.ssh = ssh
         # 用于维护最新一次AI校准结果
         self.ai_calibration_result = {}
