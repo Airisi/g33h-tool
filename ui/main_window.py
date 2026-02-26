@@ -181,6 +181,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
     def on_connect_clicked(self):
         self.btn_connect.setEnabled(False)
         self.btn_disconnect.setEnabled(True)
+        self.le_ip.setReadOnly(True)
+        self.le_username.setReadOnly(True)
+        self.le_password.setReadOnly(True)
         host = self.le_ip.text().strip()
         username = self.le_username.text().strip()
         password = self.le_password.text().strip()
@@ -199,6 +202,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
     def on_disconnect_clicked(self):
         self.log.warning("用户手动断开 SSH")
+        self.le_ip.setReadOnly(False)
+        self.le_username.setReadOnly(False)
+        self.le_password.setReadOnly(False)
         self.ssh.close()
         self.ssh.has_connected = False
         self.set_ssh_status("已断开", "#9e9e9e")  # 浅灰
@@ -232,6 +238,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
     def on_btn_OTConnect_clicked(self):
         self.btn_OTConnect.setEnabled(False)
         self.btn_OTDisconnect.setEnabled(True)
+        self.le_OTService.setReadOnly(True)
         ip = self.le_OTService.text().strip()
         if not ip:
             self.log.warning("请输入测试仪 IP")
@@ -254,6 +261,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.btn_OTConnect.setEnabled(True)
             self.btn_OTDisconnect.setEnabled(False)
             self.set_ot_status("已断开", "#9e9e9e")  # 浅灰
+            self.le_OTService.setReadOnly(False)
             self.log.warning("用户手动断开测试仪")
 
     def on_ot_connected(self):
@@ -772,7 +780,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 self.log.debug("已发送开始测试命令")
                 self.btn_ot_start_stop.setText("停止")
                 self.btn_ot_start_stop.setIcon(QIcon.fromTheme(QIcon.ThemeIcon.MediaPlaybackPause))
-                self.btn_ot_start_stop.setStyleSheet("background-color: #FF9800;")
+                self.btn_ot_start_stop.setProperty("state", "stop")
+                self.btn_ot_start_stop.style().unpolish(self.btn_ot_start_stop)
+                self.btn_ot_start_stop.style().polish(self.btn_ot_start_stop)
             except Exception as e:
                 self.log.error(f"开始测试失败: {e}")
         else:
@@ -781,7 +791,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 self.log.debug("已发送停止测试命令")
                 self.btn_ot_start_stop.setText("启动")
                 self.btn_ot_start_stop.setIcon(QIcon.fromTheme(QIcon.ThemeIcon.MediaPlaybackStart))
-                self.btn_ot_start_stop.setStyleSheet("background-color: #E0E0E0;")
+                self.btn_ot_start_stop.setProperty("state", "start")
+                self.btn_ot_start_stop.style().unpolish(self.btn_ot_start_stop)
+                self.btn_ot_start_stop.style().polish(self.btn_ot_start_stop)
             except Exception as e:
                 self.log.error(f"停止测试失败: {e}")
 

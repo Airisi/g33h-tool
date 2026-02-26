@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>861</width>
-    <height>700</height>
+    <height>678</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -487,18 +487,31 @@
          </property>
          <property name="font">
           <font>
-           <pointsize>9</pointsize>
+           <pointsize>11</pointsize>
           </font>
          </property>
          <property name="styleSheet">
           <string notr="true">QPushButton {
-                 background-color: #ececec;
-                 border: 1px solid #AAAAAA;
-                 border-radius: 4px;
-                 }</string>
+    background-color: #A3B6C4;
+    border-radius: 6px;
+    padding: 6px 12px;
+    border: 1px solid #8497A8;
+    color: #FFFFFF;
+}
+
+QPushButton:hover {
+    background-color: #8FA4B3;
+}
+
+QPushButton:pressed {
+    background-color: #7B899F;
+    border: 1px solid #647183;
+    padding-top: 7px;
+    padding-bottom: 5px;
+}</string>
          </property>
          <property name="text">
-          <string>刷新</string>
+          <string>  刷新</string>
          </property>
          <property name="icon">
           <iconset theme="QIcon::ThemeIcon::ViewRefresh"/>
@@ -526,6 +539,9 @@
          </property>
          <property name="alignment">
           <set>Qt::AlignmentFlag::AlignCenter</set>
+         </property>
+         <property name="readOnly">
+          <bool>true</bool>
          </property>
         </widget>
        </item>
@@ -675,6 +691,25 @@
         <pointsize>11</pointsize>
        </font>
       </property>
+      <property name="styleSheet">
+       <string notr="true">QTabWidget {
+    background: transparent;
+}
+
+QTabWidget::pane {
+    background: transparent;
+    border: 1px solid rgba(0, 0, 0, 60);
+    border-radius: 6px;
+}
+
+QTabBar::tab {
+    background: rgba(255, 255, 255, 30);
+}
+
+QTabBar::tab:selected {
+    background: rgba(255, 255, 255, 60);
+}</string>
+      </property>
       <property name="currentIndex">
        <number>0</number>
       </property>
@@ -711,6 +746,11 @@
              </item>
              <item row="5" column="2">
               <widget class="QDoubleSpinBox" name="dsb_ib">
+               <property name="font">
+                <font>
+                 <pointsize>11</pointsize>
+                </font>
+               </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
                </property>
@@ -739,6 +779,11 @@
                  <height>0</height>
                 </size>
                </property>
+               <property name="font">
+                <font>
+                 <pointsize>11</pointsize>
+                </font>
+               </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
                </property>
@@ -749,6 +794,11 @@
              </item>
              <item row="1" column="6">
               <widget class="QDoubleSpinBox" name="dsb_ua_ph">
+               <property name="font">
+                <font>
+                 <pointsize>11</pointsize>
+                </font>
+               </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
                </property>
@@ -793,6 +843,11 @@
                  <height>0</height>
                 </size>
                </property>
+               <property name="font">
+                <font>
+                 <pointsize>11</pointsize>
+                </font>
+               </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
                </property>
@@ -836,6 +891,11 @@
                  <height>0</height>
                 </size>
                </property>
+               <property name="font">
+                <font>
+                 <pointsize>11</pointsize>
+                </font>
+               </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
                </property>
@@ -846,6 +906,11 @@
              </item>
              <item row="2" column="6">
               <widget class="QDoubleSpinBox" name="dsb_ub_ph">
+               <property name="font">
+                <font>
+                 <pointsize>11</pointsize>
+                </font>
+               </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
                </property>
@@ -877,6 +942,11 @@
                  <height>0</height>
                 </size>
                </property>
+               <property name="font">
+                <font>
+                 <pointsize>11</pointsize>
+                </font>
+               </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
                </property>
@@ -887,6 +957,11 @@
              </item>
              <item row="3" column="2">
               <widget class="QDoubleSpinBox" name="dsb_uc">
+               <property name="font">
+                <font>
+                 <pointsize>11</pointsize>
+                </font>
+               </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
                </property>
@@ -917,6 +992,11 @@
                  <width>100</width>
                  <height>0</height>
                 </size>
+               </property>
+               <property name="font">
+                <font>
+                 <pointsize>11</pointsize>
+                </font>
                </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
@@ -954,6 +1034,11 @@
                  <width>100</width>
                  <height>0</height>
                 </size>
+               </property>
+               <property name="font">
+                <font>
+                 <pointsize>11</pointsize>
+                </font>
                </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
@@ -993,6 +1078,11 @@
              </item>
              <item row="6" column="6">
               <widget class="QDoubleSpinBox" name="dsb_ic_ph">
+               <property name="font">
+                <font>
+                 <pointsize>11</pointsize>
+                </font>
+               </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
                </property>
@@ -1027,6 +1117,11 @@
              </item>
              <item row="6" column="2">
               <widget class="QDoubleSpinBox" name="dsb_ic">
+               <property name="font">
+                <font>
+                 <pointsize>11</pointsize>
+                </font>
+               </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
                </property>
@@ -1059,7 +1154,7 @@
                <property name="minimumSize">
                 <size>
                  <width>0</width>
-                 <height>35</height>
+                 <height>30</height>
                 </size>
                </property>
                <property name="font">
@@ -1069,16 +1164,61 @@
                </property>
                <property name="styleSheet">
                 <string notr="true">QPushButton {
-                 background-color: #E0E0E0;
-                 border: 1px solid #AAAAAA;
-                 border-radius: 4px;
-                 }
-                 QPushButton:hover {
-                 background-color: #D0D0D0;
-                 }
-                 QPushButton:pressed {
-                 background-color: #C0C0C0;
-                 }</string>
+    background-color: #A3B6C4;
+    border-radius: 6px;
+    padding: 6px 12px;
+    border: 1px solid #8497A8;
+    color: #FFFFFF;
+}
+
+QPushButton:hover {
+    background-color: #8FA4B3;
+}
+
+QPushButton:pressed {
+    background-color: #7B899F;
+    border: 1px solid #647183;
+    padding-top: 7px;
+    padding-bottom: 5px;
+}
+
+QPushButton[state=&quot;start&quot;] {
+    background-color: #A3B6C4;
+    border-radius: 6px;
+    padding: 6px 12px;
+    border: 1px solid #8497A8;
+    color: #FFFFFF;
+}
+
+QPushButton[state=&quot;start&quot;]:hover {
+    background-color: #8FA4B3;
+}
+
+QPushButton[state=&quot;start&quot;]:pressed {
+    background-color: #7B899F;
+    border: 1px solid #647183;
+    padding-top: 7px;
+    padding-bottom: 5px;
+}
+
+QPushButton[state=&quot;stop&quot;] {
+    background-color: #FF9800;
+    border-radius: 6px;
+    padding: 6px 12px;
+    border: 1px solid #F57C00;
+    color: #FFFFFF;
+}
+
+QPushButton[state=&quot;stop&quot;]:hover {
+    background-color: #FB8C00;
+}
+
+QPushButton[state=&quot;stop&quot;]:pressed {
+    background-color: #E68900;
+    border: 1px solid #D97C00;
+    padding-top: 7px;
+    padding-bottom: 5px;
+}</string>
                </property>
                <property name="text">
                 <string>启动</string>
@@ -1117,6 +1257,11 @@
                  <height>0</height>
                 </size>
                </property>
+               <property name="font">
+                <font>
+                 <pointsize>11</pointsize>
+                </font>
+               </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
                </property>
@@ -1142,6 +1287,11 @@
              </item>
              <item row="4" column="6">
               <widget class="QDoubleSpinBox" name="dsb_ia_ph">
+               <property name="font">
+                <font>
+                 <pointsize>11</pointsize>
+                </font>
+               </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
                </property>
@@ -1173,6 +1323,11 @@
                  <height>0</height>
                 </size>
                </property>
+               <property name="font">
+                <font>
+                 <pointsize>11</pointsize>
+                </font>
+               </property>
                <property name="text">
                 <string/>
                </property>
@@ -1186,6 +1341,11 @@
              </item>
              <item row="2" column="2">
               <widget class="QDoubleSpinBox" name="dsb_ub">
+               <property name="font">
+                <font>
+                 <pointsize>11</pointsize>
+                </font>
+               </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
                </property>
@@ -1216,6 +1376,11 @@
                  <width>100</width>
                  <height>0</height>
                 </size>
+               </property>
+               <property name="font">
+                <font>
+                 <pointsize>11</pointsize>
+                </font>
                </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
@@ -1263,6 +1428,11 @@
              </item>
              <item row="4" column="2">
               <widget class="QDoubleSpinBox" name="dsb_ia">
+               <property name="font">
+                <font>
+                 <pointsize>11</pointsize>
+                </font>
+               </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
                </property>
@@ -1327,6 +1497,11 @@
                  <height>0</height>
                 </size>
                </property>
+               <property name="font">
+                <font>
+                 <pointsize>11</pointsize>
+                </font>
+               </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
                </property>
@@ -1337,6 +1512,11 @@
              </item>
              <item row="3" column="6">
               <widget class="QDoubleSpinBox" name="dsb_uc_ph">
+               <property name="font">
+                <font>
+                 <pointsize>11</pointsize>
+                </font>
+               </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
                </property>
@@ -1356,6 +1536,11 @@
              </item>
              <item row="5" column="6">
               <widget class="QDoubleSpinBox" name="dsb_ib_ph">
+               <property name="font">
+                <font>
+                 <pointsize>11</pointsize>
+                </font>
+               </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
                </property>
@@ -1387,6 +1572,11 @@
                  <height>0</height>
                 </size>
                </property>
+               <property name="font">
+                <font>
+                 <pointsize>11</pointsize>
+                </font>
+               </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
                </property>
@@ -1409,6 +1599,11 @@
                  <height>0</height>
                 </size>
                </property>
+               <property name="font">
+                <font>
+                 <pointsize>11</pointsize>
+                </font>
+               </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
                </property>
@@ -1419,6 +1614,11 @@
              </item>
              <item row="1" column="2">
               <widget class="QDoubleSpinBox" name="dsb_ua">
+               <property name="font">
+                <font>
+                 <pointsize>11</pointsize>
+                </font>
+               </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
                </property>
@@ -1457,23 +1657,36 @@
                <property name="minimumSize">
                 <size>
                  <width>0</width>
-                 <height>35</height>
+                 <height>30</height>
                 </size>
                </property>
                <property name="font">
                 <font>
-                 <pointsize>9</pointsize>
+                 <pointsize>11</pointsize>
                 </font>
                </property>
                <property name="styleSheet">
                 <string notr="true">QPushButton {
-                 background-color: #ececec;
-                 border: 1px solid #AAAAAA;
-                 border-radius: 4px;
-                 }</string>
+    background-color: #A3B6C4;
+    border-radius: 6px;
+    padding: 6px 12px;
+    border: 1px solid #8497A8;
+    color: #FFFFFF;
+}
+
+QPushButton:hover {
+    background-color: #8FA4B3;
+}
+
+QPushButton:pressed {
+    background-color: #7B899F;
+    border: 1px solid #647183;
+    padding-top: 7px;
+    padding-bottom: 5px;
+}</string>
                </property>
                <property name="text">
-                <string>刷新读取值</string>
+                <string> 刷新读取值</string>
                </property>
                <property name="icon">
                 <iconset theme="QIcon::ThemeIcon::ViewRefresh"/>
@@ -1485,7 +1698,7 @@
                <property name="minimumSize">
                 <size>
                  <width>0</width>
-                 <height>35</height>
+                 <height>30</height>
                 </size>
                </property>
                <property name="font">
@@ -1495,10 +1708,23 @@
                </property>
                <property name="styleSheet">
                 <string notr="true">QPushButton {
-                 background-color: #E0E0E0;
-                 border: 1px solid #AAAAAA;
-                 border-radius: 4px;
-                 }</string>
+    background-color: #A3B6C4;
+    border-radius: 6px;
+    padding: 6px 12px;
+    border: 1px solid #8497A8;
+    color: #FFFFFF;
+}
+
+QPushButton:hover {
+    background-color: #8FA4B3;
+}
+
+QPushButton:pressed {
+    background-color: #7B899F;
+    border: 1px solid #647183;
+    padding-top: 7px;
+    padding-bottom: 5px;
+}</string>
                </property>
                <property name="text">
                 <string>自动校准</string>

@@ -437,7 +437,7 @@ class OnllyTcpClient(QObject):
 
         self.log_signal.emit("warning", f"OT TCP 断开：{reason}")
 
-        self.on_disconnected.emit(reason)
+        self.disconnected.emit(reason)
 
         self._start_reconnect()
 

@@ -25,7 +25,7 @@ class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
-        MainWindow.resize(861, 700)
+        MainWindow.resize(861, 678)
         self.centralwidget = QWidget(MainWindow)
         self.centralwidget.setObjectName(u"centralwidget")
         self.vboxLayout = QVBoxLayout(self.centralwidget)
@@ -253,12 +253,25 @@ class Ui_MainWindow(object):
         self.btn_refresh_module_info.setSizePolicy(sizePolicy5)
         self.btn_refresh_module_info.setMinimumSize(QSize(0, 30))
         self.btn_refresh_module_info.setMaximumSize(QSize(16777215, 16777215))
-        self.btn_refresh_module_info.setFont(font1)
+        self.btn_refresh_module_info.setFont(font)
         self.btn_refresh_module_info.setStyleSheet(u"QPushButton {\n"
-"                 background-color: #ececec;\n"
-"                 border: 1px solid #AAAAAA;\n"
-"                 border-radius: 4px;\n"
-"                 }")
+"    background-color: #A3B6C4;\n"
+"    border-radius: 6px;\n"
+"    padding: 6px 12px;\n"
+"    border: 1px solid #8497A8;\n"
+"    color: #FFFFFF;\n"
+"}\n"
+"\n"
+"QPushButton:hover {\n"
+"    background-color: #8FA4B3;\n"
+"}\n"
+"\n"
+"QPushButton:pressed {\n"
+"    background-color: #7B899F;\n"
+"    border: 1px solid #647183;\n"
+"    padding-top: 7px;\n"
+"    padding-bottom: 5px;\n"
+"}")
         icon = QIcon(QIcon.fromTheme(QIcon.ThemeIcon.ViewRefresh))
         self.btn_refresh_module_info.setIcon(icon)
         self.btn_refresh_module_info.setIconSize(QSize(16, 16))
@@ -270,6 +283,7 @@ class Ui_MainWindow(object):
         self.le_demo_version.setMinimumSize(QSize(80, 30))
         self.le_demo_version.setFont(font1)
         self.le_demo_version.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.le_demo_version.setReadOnly(True)
 
         self.gridLayout.addWidget(self.le_demo_version, 0, 1, 1, 1)
 
@@ -337,6 +351,23 @@ class Ui_MainWindow(object):
         sizePolicy3.setHeightForWidth(self.tabWidget.sizePolicy().hasHeightForWidth())
         self.tabWidget.setSizePolicy(sizePolicy3)
         self.tabWidget.setFont(font)
+        self.tabWidget.setStyleSheet(u"QTabWidget {\n"
+"    background: transparent;\n"
+"}\n"
+"\n"
+"QTabWidget::pane {\n"
+"    background: transparent;\n"
+"    border: 1px solid rgba(0, 0, 0, 60);\n"
+"    border-radius: 6px;\n"
+"}\n"
+"\n"
+"QTabBar::tab {\n"
+"    background: rgba(255, 255, 255, 30);\n"
+"}\n"
+"\n"
+"QTabBar::tab:selected {\n"
+"    background: rgba(255, 255, 255, 60);\n"
+"}")
         self.tab_cal_manual = QWidget()
         self.tab_cal_manual.setObjectName(u"tab_cal_manual")
         self.vboxLayout1 = QVBoxLayout(self.tab_cal_manual)
@@ -358,6 +389,7 @@ class Ui_MainWindow(object):
 
         self.dsb_ib = QDoubleSpinBox(self.widget_cal_manual)
         self.dsb_ib.setObjectName(u"dsb_ib")
+        self.dsb_ib.setFont(font)
         self.dsb_ib.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.dsb_ib.setDecimals(4)
         self.dsb_ib.setMaximum(7.000000000000000)
@@ -373,6 +405,7 @@ class Ui_MainWindow(object):
         sizePolicy7.setHeightForWidth(self.le_ic_ph.sizePolicy().hasHeightForWidth())
         self.le_ic_ph.setSizePolicy(sizePolicy7)
         self.le_ic_ph.setMinimumSize(QSize(100, 0))
+        self.le_ic_ph.setFont(font)
         self.le_ic_ph.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.le_ic_ph.setReadOnly(True)
 
@@ -380,6 +413,7 @@ class Ui_MainWindow(object):
 
         self.dsb_ua_ph = QDoubleSpinBox(self.widget_cal_manual)
         self.dsb_ua_ph.setObjectName(u"dsb_ua_ph")
+        self.dsb_ua_ph.setFont(font)
         self.dsb_ua_ph.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.dsb_ua_ph.setDecimals(4)
         self.dsb_ua_ph.setMinimum(-360.000000000000000)
@@ -397,6 +431,7 @@ class Ui_MainWindow(object):
         sizePolicy7.setHeightForWidth(self.le_ib_ph.sizePolicy().hasHeightForWidth())
         self.le_ib_ph.setSizePolicy(sizePolicy7)
         self.le_ib_ph.setMinimumSize(QSize(100, 0))
+        self.le_ib_ph.setFont(font)
         self.le_ib_ph.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.le_ib_ph.setReadOnly(True)
 
@@ -415,6 +450,7 @@ class Ui_MainWindow(object):
         sizePolicy7.setHeightForWidth(self.le_ib.sizePolicy().hasHeightForWidth())
         self.le_ib.setSizePolicy(sizePolicy7)
         self.le_ib.setMinimumSize(QSize(100, 0))
+        self.le_ib.setFont(font)
         self.le_ib.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.le_ib.setReadOnly(True)
 
@@ -422,6 +458,7 @@ class Ui_MainWindow(object):
 
         self.dsb_ub_ph = QDoubleSpinBox(self.widget_cal_manual)
         self.dsb_ub_ph.setObjectName(u"dsb_ub_ph")
+        self.dsb_ub_ph.setFont(font)
         self.dsb_ub_ph.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.dsb_ub_ph.setDecimals(4)
         self.dsb_ub_ph.setMinimum(-360.000000000000000)
@@ -435,6 +472,7 @@ class Ui_MainWindow(object):
         sizePolicy7.setHeightForWidth(self.le_ub_ph.sizePolicy().hasHeightForWidth())
         self.le_ub_ph.setSizePolicy(sizePolicy7)
         self.le_ub_ph.setMinimumSize(QSize(100, 0))
+        self.le_ub_ph.setFont(font)
         self.le_ub_ph.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.le_ub_ph.setReadOnly(True)
 
@@ -442,6 +480,7 @@ class Ui_MainWindow(object):
 
         self.dsb_uc = QDoubleSpinBox(self.widget_cal_manual)
         self.dsb_uc.setObjectName(u"dsb_uc")
+        self.dsb_uc.setFont(font)
         self.dsb_uc.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.dsb_uc.setDecimals(4)
         self.dsb_uc.setMaximum(60.000000000000000)
@@ -455,6 +494,7 @@ class Ui_MainWindow(object):
         sizePolicy7.setHeightForWidth(self.le_ia_ph.sizePolicy().hasHeightForWidth())
         self.le_ia_ph.setSizePolicy(sizePolicy7)
         self.le_ia_ph.setMinimumSize(QSize(100, 0))
+        self.le_ia_ph.setFont(font)
         self.le_ia_ph.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.le_ia_ph.setReadOnly(True)
 
@@ -472,6 +512,7 @@ class Ui_MainWindow(object):
         sizePolicy7.setHeightForWidth(self.le_ua_ph.sizePolicy().hasHeightForWidth())
         self.le_ua_ph.setSizePolicy(sizePolicy7)
         self.le_ua_ph.setMinimumSize(QSize(100, 0))
+        self.le_ua_ph.setFont(font)
         self.le_ua_ph.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.le_ua_ph.setReadOnly(True)
 
@@ -490,6 +531,7 @@ class Ui_MainWindow(object):
 
         self.dsb_ic_ph = QDoubleSpinBox(self.widget_cal_manual)
         self.dsb_ic_ph.setObjectName(u"dsb_ic_ph")
+        self.dsb_ic_ph.setFont(font)
         self.dsb_ic_ph.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.dsb_ic_ph.setDecimals(4)
         self.dsb_ic_ph.setMinimum(-360.000000000000000)
@@ -507,6 +549,7 @@ class Ui_MainWindow(object):
 
         self.dsb_ic = QDoubleSpinBox(self.widget_cal_manual)
         self.dsb_ic.setObjectName(u"dsb_ic")
+        self.dsb_ic.setFont(font)
         self.dsb_ic.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.dsb_ic.setDecimals(4)
         self.dsb_ic.setMaximum(7.000000000000000)
@@ -520,19 +563,65 @@ class Ui_MainWindow(object):
 
         self.btn_ot_start_stop = QPushButton(self.widget_cal_manual)
         self.btn_ot_start_stop.setObjectName(u"btn_ot_start_stop")
-        self.btn_ot_start_stop.setMinimumSize(QSize(0, 35))
+        self.btn_ot_start_stop.setMinimumSize(QSize(0, 30))
         self.btn_ot_start_stop.setFont(font)
         self.btn_ot_start_stop.setStyleSheet(u"QPushButton {\n"
-"                 background-color: #E0E0E0;\n"
-"                 border: 1px solid #AAAAAA;\n"
-"                 border-radius: 4px;\n"
-"                 }\n"
-"                 QPushButton:hover {\n"
-"                 background-color: #D0D0D0;\n"
-"                 }\n"
-"                 QPushButton:pressed {\n"
-"                 background-color: #C0C0C0;\n"
-"                 }")
+"    background-color: #A3B6C4;\n"
+"    border-radius: 6px;\n"
+"    padding: 6px 12px;\n"
+"    border: 1px solid #8497A8;\n"
+"    color: #FFFFFF;\n"
+"}\n"
+"\n"
+"QPushButton:hover {\n"
+"    background-color: #8FA4B3;\n"
+"}\n"
+"\n"
+"QPushButton:pressed {\n"
+"    background-color: #7B899F;\n"
+"    border: 1px solid #647183;\n"
+"    padding-top: 7px;\n"
+"    padding-bottom: 5px;\n"
+"}\n"
+"\n"
+"QPushButton[state=\"start\"] {\n"
+"    background-color: #A3B6C4;\n"
+"    border-radius: 6px;\n"
+"    padding: 6px 12px;\n"
+"    border: 1px solid #8497A8;\n"
+"    color: #FFFFFF;\n"
+"}\n"
+"\n"
+"QPushButton[state=\"start\"]:hover {\n"
+"    background-color: #8FA4B3;\n"
+"}\n"
+"\n"
+"QPushButton[state=\"start\"]:pressed {\n"
+"    background-color: #7B899F;\n"
+"    border: 1px solid #647183;\n"
+"    padding-top: 7px;\n"
+"    padding-bottom: 5px;\n"
+"}\n"
+"\n"
+"QPushButton[state=\"stop\"] {\n"
+"    background-color: #FF9800;\n"
+"    border-radius: 6px;\n"
+"    padding: 6px 12px;\n"
+"    border: 1px solid #F57C00;"
+                        "\n"
+"    color: #FFFFFF;\n"
+"}\n"
+"\n"
+"QPushButton[state=\"stop\"]:hover {\n"
+"    background-color: #FB8C00;\n"
+"}\n"
+"\n"
+"QPushButton[state=\"stop\"]:pressed {\n"
+"    background-color: #E68900;\n"
+"    border: 1px solid #D97C00;\n"
+"    padding-top: 7px;\n"
+"    padding-bottom: 5px;\n"
+"}")
         icon1 = QIcon(QIcon.fromTheme(QIcon.ThemeIcon.MediaPlaybackStart))
         self.btn_ot_start_stop.setIcon(icon1)
 
@@ -550,6 +639,7 @@ class Ui_MainWindow(object):
         sizePolicy7.setHeightForWidth(self.le_ia.sizePolicy().hasHeightForWidth())
         self.le_ia.setSizePolicy(sizePolicy7)
         self.le_ia.setMinimumSize(QSize(100, 0))
+        self.le_ia.setFont(font)
         self.le_ia.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.le_ia.setReadOnly(True)
 
@@ -564,6 +654,7 @@ class Ui_MainWindow(object):
 
         self.dsb_ia_ph = QDoubleSpinBox(self.widget_cal_manual)
         self.dsb_ia_ph.setObjectName(u"dsb_ia_ph")
+        self.dsb_ia_ph.setFont(font)
         self.dsb_ia_ph.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.dsb_ia_ph.setDecimals(4)
         self.dsb_ia_ph.setMinimum(-360.000000000000000)
@@ -577,6 +668,7 @@ class Ui_MainWindow(object):
         sizePolicy7.setHeightForWidth(self.le_ua.sizePolicy().hasHeightForWidth())
         self.le_ua.setSizePolicy(sizePolicy7)
         self.le_ua.setMinimumSize(QSize(100, 0))
+        self.le_ua.setFont(font)
         self.le_ua.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.le_ua.setReadOnly(True)
 
@@ -584,6 +676,7 @@ class Ui_MainWindow(object):
 
         self.dsb_ub = QDoubleSpinBox(self.widget_cal_manual)
         self.dsb_ub.setObjectName(u"dsb_ub")
+        self.dsb_ub.setFont(font)
         self.dsb_ub.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.dsb_ub.setDecimals(4)
         self.dsb_ub.setMaximum(60.000000000000000)
@@ -597,6 +690,7 @@ class Ui_MainWindow(object):
         sizePolicy7.setHeightForWidth(self.le_ic.sizePolicy().hasHeightForWidth())
         self.le_ic.setSizePolicy(sizePolicy7)
         self.le_ic.setMinimumSize(QSize(100, 0))
+        self.le_ic.setFont(font)
         self.le_ic.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.le_ic.setReadOnly(True)
 
@@ -619,6 +713,7 @@ class Ui_MainWindow(object):
 
         self.dsb_ia = QDoubleSpinBox(self.widget_cal_manual)
         self.dsb_ia.setObjectName(u"dsb_ia")
+        self.dsb_ia.setFont(font)
         self.dsb_ia.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.dsb_ia.setDecimals(4)
         self.dsb_ia.setMaximum(7.000000000000000)
@@ -646,6 +741,7 @@ class Ui_MainWindow(object):
         sizePolicy7.setHeightForWidth(self.le_uc_ph.sizePolicy().hasHeightForWidth())
         self.le_uc_ph.setSizePolicy(sizePolicy7)
         self.le_uc_ph.setMinimumSize(QSize(100, 0))
+        self.le_uc_ph.setFont(font)
         self.le_uc_ph.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.le_uc_ph.setReadOnly(True)
 
@@ -653,6 +749,7 @@ class Ui_MainWindow(object):
 
         self.dsb_uc_ph = QDoubleSpinBox(self.widget_cal_manual)
         self.dsb_uc_ph.setObjectName(u"dsb_uc_ph")
+        self.dsb_uc_ph.setFont(font)
         self.dsb_uc_ph.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.dsb_uc_ph.setDecimals(4)
         self.dsb_uc_ph.setMinimum(-360.000000000000000)
@@ -663,6 +760,7 @@ class Ui_MainWindow(object):
 
         self.dsb_ib_ph = QDoubleSpinBox(self.widget_cal_manual)
         self.dsb_ib_ph.setObjectName(u"dsb_ib_ph")
+        self.dsb_ib_ph.setFont(font)
         self.dsb_ib_ph.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.dsb_ib_ph.setDecimals(4)
         self.dsb_ib_ph.setMinimum(-360.000000000000000)
@@ -676,6 +774,7 @@ class Ui_MainWindow(object):
         sizePolicy7.setHeightForWidth(self.le_ub.sizePolicy().hasHeightForWidth())
         self.le_ub.setSizePolicy(sizePolicy7)
         self.le_ub.setMinimumSize(QSize(100, 0))
+        self.le_ub.setFont(font)
         self.le_ub.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.le_ub.setReadOnly(True)
 
@@ -686,6 +785,7 @@ class Ui_MainWindow(object):
         sizePolicy7.setHeightForWidth(self.le_uc.sizePolicy().hasHeightForWidth())
         self.le_uc.setSizePolicy(sizePolicy7)
         self.le_uc.setMinimumSize(QSize(100, 0))
+        self.le_uc.setFont(font)
         self.le_uc.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.le_uc.setReadOnly(True)
 
@@ -693,6 +793,7 @@ class Ui_MainWindow(object):
 
         self.dsb_ua = QDoubleSpinBox(self.widget_cal_manual)
         self.dsb_ua.setObjectName(u"dsb_ua")
+        self.dsb_ua.setFont(font)
         self.dsb_ua.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
         self.dsb_ua.setReadOnly(False)
         self.dsb_ua.setDecimals(4)
@@ -708,26 +809,52 @@ class Ui_MainWindow(object):
 
         self.btn_refresh_3phase = QPushButton(self.widget_cal_manual)
         self.btn_refresh_3phase.setObjectName(u"btn_refresh_3phase")
-        self.btn_refresh_3phase.setMinimumSize(QSize(0, 35))
-        self.btn_refresh_3phase.setFont(font1)
+        self.btn_refresh_3phase.setMinimumSize(QSize(0, 30))
+        self.btn_refresh_3phase.setFont(font)
         self.btn_refresh_3phase.setStyleSheet(u"QPushButton {\n"
-"                 background-color: #ececec;\n"
-"                 border: 1px solid #AAAAAA;\n"
-"                 border-radius: 4px;\n"
-"                 }")
+"    background-color: #A3B6C4;\n"
+"    border-radius: 6px;\n"
+"    padding: 6px 12px;\n"
+"    border: 1px solid #8497A8;\n"
+"    color: #FFFFFF;\n"
+"}\n"
+"\n"
+"QPushButton:hover {\n"
+"    background-color: #8FA4B3;\n"
+"}\n"
+"\n"
+"QPushButton:pressed {\n"
+"    background-color: #7B899F;\n"
+"    border: 1px solid #647183;\n"
+"    padding-top: 7px;\n"
+"    padding-bottom: 5px;\n"
+"}")
         self.btn_refresh_3phase.setIcon(icon)
 
         self.grid_cal_manual.addWidget(self.btn_refresh_3phase, 7, 8, 1, 1)
 
         self.btn_cal_all = QPushButton(self.widget_cal_manual)
         self.btn_cal_all.setObjectName(u"btn_cal_all")
-        self.btn_cal_all.setMinimumSize(QSize(0, 35))
+        self.btn_cal_all.setMinimumSize(QSize(0, 30))
         self.btn_cal_all.setFont(font)
         self.btn_cal_all.setStyleSheet(u"QPushButton {\n"
-"                 background-color: #E0E0E0;\n"
-"                 border: 1px solid #AAAAAA;\n"
-"                 border-radius: 4px;\n"
-"                 }")
+"    background-color: #A3B6C4;\n"
+"    border-radius: 6px;\n"
+"    padding: 6px 12px;\n"
+"    border: 1px solid #8497A8;\n"
+"    color: #FFFFFF;\n"
+"}\n"
+"\n"
+"QPushButton:hover {\n"
+"    background-color: #8FA4B3;\n"
+"}\n"
+"\n"
+"QPushButton:pressed {\n"
+"    background-color: #7B899F;\n"
+"    border: 1px solid #647183;\n"
+"    padding-top: 7px;\n"
+"    padding-bottom: 5px;\n"
+"}")
 
         self.grid_cal_manual.addWidget(self.btn_cal_all, 7, 6, 1, 1)
 
@@ -827,7 +954,7 @@ class Ui_MainWindow(object):
         self.lbl_cal_state.setText(QCoreApplication.translate("MainWindow", u"\u6821\u51c6\u72b6\u6001\uff1a", None))
         self.lbl_board_select.setText(QCoreApplication.translate("MainWindow", u"\u677f\u5361\u9009\u62e9\uff1a", None))
         self.le_board_num.setText("")
-        self.btn_refresh_module_info.setText(QCoreApplication.translate("MainWindow", u"\u5237\u65b0", None))
+        self.btn_refresh_module_info.setText(QCoreApplication.translate("MainWindow", u"  \u5237\u65b0", None))
         self.lbl_demo_version.setText(QCoreApplication.translate("MainWindow", u"demo-libcmx \u7248\u672c\uff1a", None))
         self.lbl_board_resource.setText(QCoreApplication.translate("MainWindow", u"\u677f\u5361\u8d44\u6e90:", None))
         self.lbl_board_num.setText(QCoreApplication.translate("MainWindow", u"\u677f\u5361\u6570\u91cf\uff1a", None))
@@ -845,7 +972,7 @@ class Ui_MainWindow(object):
         self.lbl_hdr_ref_val.setText(QCoreApplication.translate("MainWindow", u"\u6d4b\u8bd5\u4eea\u8f93\u51fa\u5e45\u503c(V/A)", None))
         self.lbl_hdr_ub.setText(QCoreApplication.translate("MainWindow", u"Ub", None))
         self.lbl_hdr_ref_ph.setText(QCoreApplication.translate("MainWindow", u"\u6d4b\u8bd5\u4eea\u8f93\u51fa\u89d2\u5ea6(\u00b0)", None))
-        self.btn_refresh_3phase.setText(QCoreApplication.translate("MainWindow", u"\u5237\u65b0\u8bfb\u53d6\u503c", None))
+        self.btn_refresh_3phase.setText(QCoreApplication.translate("MainWindow", u" \u5237\u65b0\u8bfb\u53d6\u503c", None))
         self.btn_cal_all.setText(QCoreApplication.translate("MainWindow", u"\u81ea\u52a8\u6821\u51c6", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_cal_manual), QCoreApplication.translate("MainWindow", u"\u6821\u51c6", None))
         self.label.setText(QCoreApplication.translate("MainWindow", u"\u65e5\u5fd7\u7a97\u53e3\uff1a", None))
