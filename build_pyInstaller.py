@@ -40,7 +40,7 @@ opts = [
 ]
 
 # 自动包含所有资源目录，支持背景图及其他静态文件
-resource_dirs = ['configs', 'core', 'ui', 'image', 'utils']
+resource_dirs = ['configs', 'core', 'ui', 'image', 'utils', 'docs']
 for rd in resource_dirs:
     src = os.path.join(dir_path, rd)
     if os.path.isdir(src):

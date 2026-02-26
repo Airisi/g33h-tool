@@ -40,7 +40,7 @@ opts = [
 ]
 
 # 自动包含资源目录
-resource_dirs = ["configs", "services", "ui", "image", "utils"]
+resource_dirs = ['configs', 'core', 'ui', 'image', 'utils', 'docs']
 for rd in resource_dirs:
     src = os.path.join(dir_path, rd)
     if os.path.isdir(src):
